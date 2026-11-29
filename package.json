@@ -1,7 +1,7 @@
 {
   "name": "phantomcrew-web-daw",
   "productName": "Phantomcrew Web DAW",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Mehrspur-Audio-Editor im Browser und als Desktop-/Android-App",
   "author": {
     "name": "Phantomcrew",
@@ -85,7 +85,6 @@
       "category": "public.app-category.music",
       "icon": "build/icon.png",
       "hardenedRuntime": true,
-      "gatekeeperAssess": false,
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",
       "extendInfo": {
@@ -94,28 +93,31 @@
       "target": [
         {
           "target": "dmg",
-          "arch": ["universal"]
-        },
-        {
-          "target": "zip",
-          "arch": ["universal"]
+          "arch": [
+            "arm64",
+            "x64"
+          ]
         }
       ],
-      "artifactName": "Phantomcrew-WebDAW-mac-universal.${ext}"
+      "artifactName": "Phantomcrew-WebDAW-mac-${arch}.${ext}"
     },
     "dmg": {
-      "artifactName": "Phantomcrew-WebDAW-mac-universal.${ext}"
+      "artifactName": "Phantomcrew-WebDAW-mac-${arch}.${ext}"
     },
     "win": {
       "icon": "build/icon.png",
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         },
         {
           "target": "portable",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ]
     },
@@ -136,7 +138,9 @@
       "target": [
         {
           "target": "AppImage",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "artifactName": "Phantomcrew-WebDAW-linux-x86_64.${ext}"

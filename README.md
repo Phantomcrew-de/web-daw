@@ -7,10 +7,17 @@ Alle Audiodaten bleiben auf dem Gerät – kein Konto, keine Cloud, kein Trackin
 |---|---|---|
 | Browser | statische Dateien (`dist/web`) | GitHub Pages oder eigener Webserver |
 | Offline-Einzeldatei | `dist/webdaw-standalone.html` | per Doppelklick startbar (wie die alte Single-HTML) |
-| Windows / macOS / Linux | Electron + electron-builder | `.exe` (Installer + Portable), `.dmg`/`.zip` (Universal), `.AppImage` |
+| Windows / macOS / Linux | Electron + electron-builder | `.exe` (Installer + Portable), `.dmg` (Apple Silicon + Intel), `.AppImage` |
 | Android | Capacitor (Electron unterstützt kein Android) | `.apk` |
 
-## Erste Einrichtung (einmalig)
+## Automatisch veröffentlichen (macOS)
+
+`publish-to-github.command` im Finder doppelklicken (beim ersten Mal: Rechtsklick → Öffnen).
+Das Skript installiert bei Bedarf Node.js und die GitHub CLI, meldet dich bei GitHub an,
+erzeugt das Lockfile, testet, lädt alles nach `main` hoch, aktiviert GitHub Pages und
+startet per Versions-Tag die Builds für Windows, macOS, Linux und Android.
+
+## Erste Einrichtung (einmalig, manuell)
 
 ```bash
 npm install                # erzeugt package-lock.json

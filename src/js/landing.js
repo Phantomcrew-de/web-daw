@@ -34,7 +34,19 @@
             var first = lane.querySelector(".clip");
             primary.href = first.href;
             primary.textContent = "Für " + names[os] + " herunterladen";
-            hint.textContent = "Andere Systeme findest du weiter unten.";
+            if (os === "mac") {
+                // Chip-Erkennung nur, wo der Browser sie anbietet (Chromium); sonst Apple Silicon
+                primary.textContent = "Für Mac mit Apple Silicon herunterladen";
+                if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+                    navigator.userAgentData.getHighEntropyValues(["architecture"]).then(function (v) {
+                        if (v && v.architecture === "x86") {
+                            primary.href = document.getElementById("macIntel").href;
+                            primary.textContent = "Für Mac mit Intel herunterladen";
+                        }
+                    }).catch(function () {});
+                }
+            }
+            hint.textContent = os === "mac" ? "Mac mit Intel-Prozessor? Die passende Datei findest du weiter unten." : "Andere Systeme findest du weiter unten.";
             hint.hidden = false;
         }
     } else if (os === "ios") {

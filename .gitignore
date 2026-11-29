@@ -10,3 +10,5 @@ src/vendor/jszip.min.js
 *.p12
 .env
 .DS_Store
+publish.log
+publish-failed.log

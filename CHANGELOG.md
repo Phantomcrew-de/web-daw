@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.1
+
+- Release-Workflow: Android-Build repariert (setup-android@v3 scheiterte an „sdkmanager tools“,
+  stattdessen vorinstalliertes SDK des Runners).
+- macOS: getrennte DMGs für Apple Silicon und Intel statt Universal-Build.
+- GitHub Actions auf Node-24-Versionen (checkout/setup-node/setup-java v5).
+- Veröffentlichungs-Skript zeigt bei Fehlern das Log jedes fehlgeschlagenen Jobs.
+
 ## 2.0.0
 
 ### Timeline, Clip-Editor, Waveform (lange Aufnahmen)

@@ -270,8 +270,21 @@ if [ -n "$RUN_ID" ]; then
         ok "Release v$VERSION ist fertig"
         open "https://github.com/$REPO/releases/tag/v$VERSION" || true
     else
-        warn "Der Release-Build ist fehlgeschlagen. Details:"
-        gh run view "$RUN_ID" -R "$REPO" --log-failed | tail -n 60 || true
+        warn "Der Release-Build ist fehlgeschlagen."
+        FAIL_LOG="$ROOT/publish-failed.log"
+        : > "$FAIL_LOG"
+        FAILED_JOBS="$(gh run view "$RUN_ID" -R "$REPO" --json jobs \
+            -q '.jobs[] | select(.conclusion=="failure") | "\(.databaseId)\t\(.name)"' 2>/dev/null || true)"
+        while IFS=$'\t' read -r JOB_ID JOB_NAME; do
+            [ -n "$JOB_ID" ] || continue
+            printf "\n${B}${R}── Fehlgeschlagen: %s ──${N}\n" "$JOB_NAME"
+            gh run view -R "$REPO" --job "$JOB_ID" --log-failed > /tmp/pcdaw_job.log 2>/dev/null || true
+            { printf "===== %s =====\n" "$JOB_NAME"; cat /tmp/pcdaw_job.log; echo; } >> "$FAIL_LOG"
+            # Lizenztexte u. Ä. ausblenden, nur die letzten relevanten Zeilen zeigen
+            cut -f3- /tmp/pcdaw_job.log | sed -E 's/^[0-9T:.-]+Z //' | grep -v '^\s*$' | tail -n 35
+        done <<< "$FAILED_JOBS"
+        echo
+        warn "Vollständige Fehler-Logs: $FAIL_LOG  (diese Datei kannst du mir schicken)"
         open "https://github.com/$REPO/actions/runs/$RUN_ID" || true
         pause_end 1
     fi
