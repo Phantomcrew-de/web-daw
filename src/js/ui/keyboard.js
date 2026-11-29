@@ -9,6 +9,7 @@
  */
 import { state } from "../core/state.js";
 import { isTypingTarget } from "../core/dom.js";
+import { isHelpOpen } from "./help.js";
 import { pushUndoState, undo, redo } from "../core/undo.js";
 import { togglePlayback, setPlayhead, ensurePlayheadVisibleManual, restartPlaybackFromCurrentPosition } from "../audio/playback.js";
 import { deleteSelection, splitClipAtPlayhead, createClipFromParams, copyClipProps, getProjectEndTime } from "../clips/clips.js";
@@ -51,6 +52,7 @@ const MODALS = ["dialogOverlay", "settingsOverlay", "exportOverlay", "markerEdit
 
 /** Solange ein Dialog offen ist, keine Editor-Kürzel (z. B. Entf löschte sonst Clips im Hintergrund). */
 function modalOpen() {
+    if (isHelpOpen()) return true;
     return MODALS.some(id => {
         const n = document.getElementById(id);
         return n && n.style.display === "flex";

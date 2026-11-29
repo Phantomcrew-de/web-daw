@@ -37,7 +37,7 @@ Die DAW ist eine rein clientseitige Anwendung. Es gibt **kein Backend, keine Kon
 | Kategorie | Relevanz | Maßnahmen |
 |---|---|---|
 | A01 Broken Access Control | gering (kein Server, keine Rollen) | `?project=` nur Same-Origin; Electron: Protokoll-Handler mit Path-Traversal-Schutz, nur `GET` |
-| A02 Security Misconfiguration | hoch | CSP, `X-Content-Type-Options`, `Referrer-Policy: no-referrer`, `Permissions-Policy` (nur Mikrofon), `frame-ancestors 'none'`/`X-Frame-Options`, COOP. Electron: `sandbox`, `contextIsolation`, kein `nodeIntegration`, DevTools nur im Dev-Build, Fuses. Android: kein Cleartext, kein Backup, WebView-Debugging aus |
+| A02 Security Misconfiguration | hoch | CSP, `X-Content-Type-Options`, `Referrer-Policy: no-referrer`, `Permissions-Policy` (nur Mikrofon), `frame-ancestors 'self'`/`X-Frame-Options: SAMEORIGIN` (nur das eigene Handbuch darf eingebettet werden), COOP. Electron: `sandbox`, `contextIsolation`, kein `nodeIntegration`, DevTools nur im Dev-Build, Fuses. Android: kein Cleartext, kein Backup, WebView-Debugging aus |
 | A03 Software Supply Chain Failures | hoch | Nur 2 Laufzeit-Abhängigkeiten, Lockfile + `npm ci`, `npm audit` in CI, Dependabot, CodeQL, CycloneDX-SBOM, SHA-256-Prüfsummen, signierte Build-Provenance (SLSA via `attest-build-provenance`), eigener Bundler statt weiterer Build-Abhängigkeiten |
 | A04 Cryptographic Failures | gering | Keine Geheimnisse/Passwörter in der App; Auslieferung nur über HTTPS (Pages, GitHub Releases); Cookie-Verschlüsselung per Electron-Fuse |
 | A05 Injection | hoch | Kein `innerHTML`/`eval`/`new Function` im eigenen Code, CSP ohne `unsafe-*`, Eingabevalidierung (S1, S5, S6) |

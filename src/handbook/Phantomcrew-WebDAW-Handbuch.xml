@@ -1,0 +1,1370 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE article>
+<article
+  xml:lang="de"
+  xmlns="http://docbook.org/ns/docbook" version="5.0"
+  xmlns:xlink="http://www.w3.org/1999/xlink" >
+  <info>
+    <title>Phantomcrew Web DAW ��� Benutzerhandbuch</title>
+    <authorgroup>
+      <author>
+        <personname>
+          <firstname></firstname>
+          <surname>Phantomcrew</surname>
+        </personname>
+      </author>
+    </authorgroup>
+    <date>Version 2.0.7, 2026-11-29</date>
+  </info>
+  <section xml:id="ui">
+    <title>1. Oberfläche im Überblick</title>
+    <para>
+      Die Benutzeroberfläche der Phantomcrew-DAW besteht aus drei
+      Hauptbereichen: Header (oben), Trackliste (links) und
+      Timeline/Editorbereich (rechts). Zusätzlich befindet sich die
+      Toolbar unterhalb des Headers.
+    </para>
+    <section xml:id="ui-header">
+      <title>Ganz oben (Header)</title>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            <emphasis role="strong">Metronom-Button</emphasis> – Klick:
+            Metronom an/aus.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Play</emphasis> ▶ – Wiedergabe
+            starten.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Stop</emphasis> ■ – Wiedergabe
+            stoppen &amp; Playhead auf 0 setzen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Record</emphasis> ● – Aufnahme
+            starten/stoppen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Timecode</emphasis> – zeigt aktuelle
+            Projektzeit in <literal>MM:SS.mmm</literal>.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Peak-Meter</emphasis> –
+            Stereo-Master-Pegel (L/R).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">?</emphasis> – öffnet dieses
+            Handbuch.
+          </para>
+        </listitem>
+      </itemizedlist>
+    </section>
+    <section xml:id="ui-toolbar">
+      <title>Darunter: Toolbar</title>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            <literal>+ Spur</literal> – neue Audiospur hinzufügen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Audio importieren</emphasis> – Datei
+            von der Festplatte laden.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">✂️</emphasis> – Split am Playhead
+            (Clips zerschneiden).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Input</emphasis> –
+            Audio-Eingangsgerät wählen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Record-Modus</emphasis> – z. B.
+            „Stereo → 1 Track“ oder „Stereo/Mono → 2 Mono-Tracks (L/R)“.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Import-Modus</emphasis> – Stereo als
+            eine Spur oder auf zwei Mono-Spuren aufteilen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Pitch-Correction</emphasis> –
+            Schalter für BPM-basierte Time-Stretch-Variante.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Samplerate</emphasis> –
+            Projekt-Samplerate (44.1/48/96 kHz).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">BPM / Grid / Snap</emphasis> –
+            Beatgrid-Einstellungen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Link-Clips</emphasis> – verlinkte
+            Clips gemeinsam bearbeiten/splitten.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Export</emphasis> – Export-Popup
+            öffnen (Mix, Stems, MP3).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Projekt speichern / laden</emphasis>
+            – Projektdatei als <literal>.pcdawproj</literal>
+            sichern/öffnen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Undo / Redo</emphasis> – letzte
+            Schritte rückgängig/wiederherstellen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Projektname</emphasis> – Basis für
+            Dateinamen beim Export.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Dark Mode</emphasis> – UI auf dunkel
+            umstellen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">⚙️ Einstellungen</emphasis> – öffnet
+            das Settings-Panel (erweiterte Optionen wie
+            Record-/Import-Modus, Pitch-Correction, Samplerate, Grid
+            &amp; <emphasis role="strong">Record Offset
+            (ms)</emphasis>).
+          </para>
+        </listitem>
+      </itemizedlist>
+    </section>
+    <section xml:id="ui-tracks">
+      <title>Links: Trackliste</title>
+      <para>
+        Jede Spur hat:
+      </para>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            Name (editierbar)
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">M</emphasis> (Mute),
+            <emphasis role="strong">S</emphasis> (Solo),
+            <emphasis role="strong">R</emphasis> (Record-Arm),
+            <emphasis role="strong">X</emphasis> (Spur löschen)
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Vol</emphasis> (Lautstärke),
+            <emphasis role="strong">Pan</emphasis> (Stereo-Position),
+            Stereo-Track-Peakmeter
+          </para>
+        </listitem>
+      </itemizedlist>
+    </section>
+    <section xml:id="ui-editor">
+      <title>Rechts: Editorbereich</title>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            <emphasis role="strong">Timeline</emphasis>
+            (Takt/Time-Bereich zum Klicken)
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Playhead</emphasis> (rote Linie)
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Lanes</emphasis> – jede Spur hat
+            eine Lane mit Clips (blaue Rechtecke mit Wellenform).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">LanesGrid</emphasis> – das grafische
+            Beatgrid im Hintergrund (Taktraster).
+          </para>
+        </listitem>
+      </itemizedlist>
+    </section>
+  </section>
+  <section xml:id="transport">
+    <title>2. Transport &amp; Navigation</title>
+    <section xml:id="transport-play">
+      <title>Abspielen / Stoppen</title>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            <emphasis role="strong">Play-Button</emphasis> ▶ oder
+            <emphasis role="strong">Space</emphasis> (wenn kein Textfeld
+            fokussiert): startet Wiedergabe ab aktuellem Playhead.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Stop-Button</emphasis> ■: stoppt
+            Wiedergabe und setzt Playhead auf 0.
+          </para>
+        </listitem>
+      </itemizedlist>
+    </section>
+    <section xml:id="transport-playhead">
+      <title>Playhead setzen</title>
+      <itemizedlist spacing="compact">
+        <listitem>
+<literallayout>Klick in die <emphasis role="strong">Timeline</emphasis> → Playhead springt an die entsprechende Stelle.
+Wenn <emphasis role="strong">Snap</emphasis> aktiv ist, wird zur nächsten Gridposition quantisiert.</literallayout>
+        </listitem>
+        <listitem>
+          <para>
+            Doppelklick in Timeline → setzt Playhead und startet sofort
+            Playback.
+          </para>
+        </listitem>
+      </itemizedlist>
+    </section>
+    <section xml:id="transport-keyboard-nav">
+      <title>Tastatur-Navigation (Pfeiltasten)</title>
+      <para>
+        Mit den Pfeiltasten kannst du den Playhead sehr schnell bewegen
+        – ideal für schnelles Editing ohne Maus.
+      </para>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            <emphasis role="strong">← / →</emphasis> – Playhead in
+            kleinen Schritten bewegen (Feinschritt).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">↑ / ↓</emphasis> – zur
+            vorherigen/nächsten Clip-Kante springen (Clip-Start/Ende).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Shift + ← / →</emphasis> – großer
+            Sprung (z. B. 1 Takt / Bar).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Shift + ↑</emphasis> – zum
+            Projektanfang.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Shift + ↓</emphasis> – zum
+            Projektende.
+          </para>
+        </listitem>
+      </itemizedlist>
+    </section>
+    <section xml:id="transport-zoom">
+      <title>Scrollen / Zoomen</title>
+      <itemizedlist spacing="compact">
+        <listitem>
+<literallayout><emphasis role="strong">Mausrad / Touchpad</emphasis> im Editor:
+Vertikal / horizontal scrollen (intelligent interpretiert).</literallayout>
+        </listitem>
+        <listitem>
+<literallayout><emphasis role="strong">Ctrl + Scroll</emphasis> (oder <emphasis role="strong">⌘ + Scroll</emphasis> auf Mac):
+Zoomt horizontal in/aus (zentriert je nach Implementierung um Playhead oder Mauszeiger).</literallayout>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Touch: Pinch</emphasis> (zwei
+            Finger) – Timeline zoomen (iPad/Tablet).
+          </para>
+        </listitem>
+      </itemizedlist>
+    </section>
+  </section>
+  <section xml:id="recording">
+    <title>3. Spuren &amp; Aufnahme</title>
+    <para>
+      Bevor du in der Phantomcrew Web-DAW aufnimmst, sollte dein
+      Audio-Interface im Betriebssystem korrekt eingerichtet sein. Nur
+      dann kommen die Signale sauber in der DAW an.
+    </para>
+    <section xml:id="recording-audio-setup">
+      <title>3.0 Audio-Interface / Soundkarte einrichten</title>
+<literallayout><emphasis role="strong">macOS &amp; Linux</emphasis>
+Unter macOS und den meisten Linux-Distributionen funktioniert die Einbindung der Soundkarte in der Regel bereits „out of the box“. Wähle in der DAW einfach das gewünschte Eingabegerät (Audio-Interface oder internes Mikro) aus. Falls trotzdem kein Signal ankommt, prüfe die System-Audio-Einstellungen und die Mikrofonfreigabe des Browsers.</literallayout>
+      <section xml:id="windows-soundkarte-korrekt-konfigurieren">
+        <title>Windows: Soundkarte korrekt konfigurieren</title>
+        <para>
+          Unter Windows muss das Aufnahmegerät im Soundpanel explizit
+          auf <emphasis role="strong">2-Kanal (Stereo)</emphasis> und
+          eine passende <emphasis role="strong">Samplerate</emphasis>
+          gestellt werden, damit die Phantomcrew-DAW sauber aufnehmen
+          kann.
+        </para>
+        <orderedlist spacing="compact">
+          <listitem>
+            <para>
+              <emphasis role="strong">Systemsteuerung</emphasis> öffnen
+              (Windows-Suche → „Systemsteuerung“).
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <emphasis role="strong">Sound</emphasis> auswählen.
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              Reiter <emphasis role="strong">Aufnahme</emphasis> öffnen.
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              Dein <emphasis role="strong">Audio-Interface</emphasis>
+              bzw. das gewünschte Mikrofon-Gerät auswählen.
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              Auf <emphasis role="strong">Eigenschaften</emphasis>
+              klicken.
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              Reiter <emphasis role="strong">Erweitert</emphasis>
+              wählen.
+            </para>
+          </listitem>
+          <listitem>
+<literallayout>Unter <emphasis role="strong">Standardformat</emphasis> z. B. einstellen:
+<literal>2-Kanal, 16 Bit, 44100 Hz</literal> (CD-Qualität) oder
+<literal>2-Kanal, 16 Bit, 48000 Hz</literal> (Video-/Broadcast-Standard).</literallayout>
+          </listitem>
+          <listitem>
+            <para>
+              Mit <emphasis role="strong">Übernehmen</emphasis> und
+              <emphasis role="strong">OK</emphasis> bestätigen.
+            </para>
+          </listitem>
+        </orderedlist>
+        <para>
+          Wichtig ist, dass das Gerät
+          <emphasis role="strong">nicht</emphasis> auf „1-Kanal (Mono)“
+          steht, da die DAW intern mit einem Stereo-Input arbeitet
+          (z. B. für 2-Mono-Aufnahmen L/R).
+        </para>
+      </section>
+      <section xml:id="typische-fehlerbilder-samplerate-probleme">
+        <title>Typische Fehlerbilder &amp; Samplerate-Probleme</title>
+        <itemizedlist spacing="compact">
+          <listitem>
+<literallayout><emphasis role="strong">Kein Pegel in der DAW</emphasis>:
+– Windows-Gerät ist auf 1-Kanal/Mono gestellt oder falsches Interface ausgewählt.
+– Browser hat kein Mikrofon-Zugriffsrecht (Adresszeile → Mikrofon-Symbol prüfen).</literallayout>
+          </listitem>
+          <listitem>
+<literallayout><emphasis role="strong">Nur ein Kanal zu hören</emphasis>:
+– Gerät steht auf 1-Kanal, die DAW bekommt nur den linken oder rechten Kanal.</literallayout>
+          </listitem>
+          <listitem>
+<literallayout><emphasis role="strong">Aufnahme klingt zu hoch oder zu tief</emphasis>:
+– Samplerate des Windows-Geräts (z. B. 48 kHz) stimmt nicht mit der in der DAW gewählten Projekt-Samplerate überein (z. B. 44,1 kHz).</literallayout>
+          </listitem>
+        </itemizedlist>
+<literallayout><emphasis role="strong">Hinweis zum Error-Handling:</emphasis>
+Wenn du merkst, dass deine Aufnahmen merkwürdig gepitcht klingen oder sich gar nicht erst starten lassen, prüfe zuerst:</literallayout>
+        <orderedlist spacing="compact">
+          <listitem>
+            <para>
+              Im Windows-Soundpanel ist das Gerät als
+              <emphasis role="strong">„2-Kanal, 16 Bit, 44100
+              Hz“</emphasis> (oder 48000 Hz) gesetzt.
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              In der DAW ist die
+              <emphasis role="strong">Projekt-Samplerate</emphasis>
+              identisch zur Einstellung im Betriebssystem.
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              Der Browser hat das richtige Eingabegerät freigegeben.
+            </para>
+          </listitem>
+        </orderedlist>
+        <para>
+          Erst wenn <emphasis role="strong">Gerät + Projekt</emphasis>
+          auf die gleiche Samplerate eingestellt sind, kann die
+          Phantomcrew-DAW stabil aufnehmen, ohne dass es zu
+          Pitch-Problemen oder „stummen“ Recordings kommt.
+        </para>
+      </section>
+    </section>
+    <section xml:id="recording-tracks">
+      <title>3.1 Spur anlegen und vorbereiten</title>
+      <orderedlist spacing="compact">
+        <listitem>
+          <para>
+            <emphasis role="strong">Neue Spur</emphasis>:
+            <literal>+ Spur</literal> klicken.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            Spur <emphasis role="strong">umbenennen</emphasis>: Namen
+            anklicken (contenteditable) – z. B. „Vocals“, „Atmo“,
+            „Beat“.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Lautstärke &amp; Pan</emphasis>
+            einstellen über die Slider der Spur.
+          </para>
+        </listitem>
+      </orderedlist>
+    </section>
+    <section xml:id="recording-input">
+      <title>3.2 Input &amp; Aufnahme-Modi</title>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            <emphasis role="strong">Input wählen</emphasis> (Mikro /
+            Interface) über die Input-Auswahl.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Record-Modus</emphasis>:
+          </para>
+          <itemizedlist spacing="compact">
+            <listitem>
+              <para>
+                <emphasis>Stereo → 1 Track</emphasis>: Stereosignal auf
+                einer Spur (Stereo).
+              </para>
+            </listitem>
+            <listitem>
+              <para>
+                <emphasis>Stereo/Mono → 2 Mono-Tracks (L/R)</emphasis>:
+                Links &amp; Rechts auf zwei Mono-Spuren (z. B. zwei
+                Sprecher).
+              </para>
+            </listitem>
+            <listitem>
+              <para>
+                <emphasis>Nur Mono Links (L)</emphasis> / <emphasis>Nur
+                Mono Rechts (R)</emphasis>: nur ein Kanal.
+              </para>
+            </listitem>
+            <listitem>
+              <para>
+                <emphasis>Mehrkanal → 3, 4 oder 8
+                Mono-Tracks</emphasis>: für Audio-Interfaces mit
+                mehreren Eingängen. Eingang 1 landet auf der scharf
+                geschalteten Spur, die weiteren Eingänge auf den Spuren
+                darunter (fehlende Spuren werden angelegt).
+              </para>
+            </listitem>
+          </itemizedlist>
+        </listitem>
+      </itemizedlist>
+<literallayout><emphasis role="strong">Spur scharf schalten</emphasis>
+Auf <emphasis role="strong">R</emphasis> der Spur klicken, die du aufnehmen willst (Button wird rot).</literallayout>
+    </section>
+    <section xml:id="recording-start">
+      <title>3.3 Aufnahme starten</title>
+      <orderedlist spacing="compact">
+        <listitem>
+          <para>
+            Playhead an gewünschte Stelle setzen (Timeline-Klick).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            Optional: <emphasis role="strong">Metronom</emphasis>
+            einschalten ⏱ (wichtig fürs Beatgrid).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Record</emphasis> ● klicken:
+          </para>
+          <itemizedlist spacing="compact">
+            <listitem>
+              <para>
+                Browser fragt ggf. nach Mikrofonfreigabe.
+              </para>
+            </listitem>
+            <listitem>
+              <para>
+                Aufnahme beginnt, es wird live ein „Recording-Clip“
+                angelegt.
+              </para>
+            </listitem>
+          </itemizedlist>
+        </listitem>
+        <listitem>
+          <para>
+            Record erneut klicken → Aufnahme stoppt, Clip wird
+            finalisiert (mit Wellenform).
+          </para>
+        </listitem>
+      </orderedlist>
+      <para>
+        Im Modus <emphasis role="strong">2 Mono-Tracks (L/R)</emphasis>
+        werden zwei Clips erzeugt, links/rechts auf getrennten Spuren,
+        mit Link-ID verknüpft.
+      </para>
+    </section>
+  </section>
+  <section xml:id="import">
+    <title>4. Audio importieren</title>
+    <section xml:id="import-workflow">
+      <title>4.1 Workflow: Dateien importieren</title>
+      <orderedlist spacing="compact">
+        <listitem>
+          <para>
+            <literal>Audio importieren</literal> klicken.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            Datei (z. B. Loop, Beat, Musikbett) auswählen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Import-Modus</emphasis> auswählen:
+          </para>
+          <itemizedlist spacing="compact">
+            <listitem>
+              <para>
+                <emphasis>Original</emphasis> – so wie die Datei ist
+                (Stereo bleibt Stereo auf einer Spur).
+              </para>
+            </listitem>
+            <listitem>
+              <para>
+                <emphasis>Stereo → 2 Mono-Spuren (L/R)</emphasis> –
+                Kanäle auf zwei Spuren aufsplitten.
+              </para>
+            </listitem>
+          </itemizedlist>
+        </listitem>
+        <listitem>
+          <para>
+            Der Clip landet auf der letzten Spur (und ggf. automatisch
+            neue Spur für R-Kanal).
+          </para>
+        </listitem>
+      </orderedlist>
+    </section>
+    <section xml:id="import-edl">
+      <title>4.2 EDL Marker Import (neu)</title>
+      <para>
+        Neben Audio-Dateien kannst du jetzt auch
+        <emphasis role="strong">Marker aus einer EDL</emphasis>
+        importieren (z. B. aus Schnitt-/Post-Workflows).
+      </para>
+      <orderedlist spacing="compact">
+        <listitem>
+          <para>
+            <literal>Import</literal> öffnen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">EDL Marker Import</emphasis>
+            auswählen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            EDL-Datei wählen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">FPS</emphasis> einstellen (z. B.
+            24/25/30).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            Import bestätigen → Marker erscheinen auf der Timeline.
+          </para>
+        </listitem>
+      </orderedlist>
+    </section>
+  </section>
+  <section xml:id="edit">
+    <title>5. Clips bearbeiten (Basics)</title>
+    <para>
+      Clips sind die farbigen Rechtecke auf den Lanes.
+    </para>
+    <section xml:id="edit-select">
+      <title>5.1 Auswahl &amp; Verschieben</title>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            <emphasis role="strong">Clip anklicken</emphasis> → wird
+            ausgewählt (weißer Rahmen mit rotem Innerglow).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Shift + Klick</emphasis> → Clips zur
+            Mehrfachauswahl hinzufügen/entfernen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            Clip <emphasis role="strong">draggen</emphasis> (ziehen) →
+            verschieben in der Zeit (mit Snap rastet der Clip am
+            Beatgrid ein).
+          </para>
+        </listitem>
+      </itemizedlist>
+    </section>
+    <section xml:id="edit-markers">
+      <title>5.2 Marker (neu)</title>
+      <para>
+        Marker sind farbige Markierungen auf der Timeline (z. B. für
+        Takes, Szenen, Cues oder Schnittpunkte). Sie lassen sich
+        importieren (EDL) oder manuell anlegen.
+      </para>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            <emphasis role="strong">Marker erstellen:</emphasis> Taste
+            <emphasis role="strong">M</emphasis> am Playhead.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Marker auswählen:</emphasis> Klick
+            auf Marker.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Mehrfachauswahl:</emphasis>
+            <emphasis role="strong">Ctrl/⌘ + Klick</emphasis> (Marker
+            hinzufügen/entfernen) oder
+            <emphasis role="strong">Shift</emphasis> für
+            Bereichsauswahl.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Verschieben:</emphasis> Marker
+            ziehen (Drag) – auch mehrere gleichzeitig.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Kommentar bearbeiten:</emphasis>
+            Doppelklick auf Marker (Tooltip/Kommentar).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Löschen:</emphasis>
+            <emphasis role="strong">Delete/Backspace</emphasis> löscht
+            selektierte Marker (wenn Marker selektiert sind).
+          </para>
+        </listitem>
+      </itemizedlist>
+    </section>
+    <section xml:id="edit-cut">
+      <title>5.3 Schneiden / Choppen</title>
+      <section xml:id="edit-cut-toolbar">
+        <title>Variante A – Toolbar-Button</title>
+        <orderedlist spacing="compact">
+          <listitem>
+            <para>
+              Playhead dahin setzen, wo geschnitten werden soll.
+            </para>
+          </listitem>
+          <listitem>
+            <para>
+              <literal>✂️</literal> klicken → Clip an dieser Stelle
+              teilen (inkl. verlinkter Clips, wenn „Link-Clips“ aktiv).
+            </para>
+          </listitem>
+        </orderedlist>
+      </section>
+      <section xml:id="edit-cut-shortcut">
+        <title>Variante B – Shortcut B</title>
+        <para>
+          <emphasis role="strong">Taste B</emphasis> (ohne
+          Eingabefeld-Fokus) → <literal>splitClipAtPlayhead()</literal>
+          wird auf allen Clips ausgelöst, die unter dem Playhead liegen.
+        </para>
+      </section>
+    </section>
+    <section xml:id="edit-trim">
+      <title>5.4 Trimmen &amp; Fades</title>
+      <para>
+        Jeder Clip hat:
+      </para>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            Links/Rechts einen
+            <emphasis role="strong">Trim-Handle</emphasis> → Ziehen, um
+            Start/Ende im Zeitverlauf zu begrenzen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            Oben zwei <emphasis role="strong">Fade-Handles</emphasis>
+            (kleine Punkte):
+          </para>
+          <itemizedlist spacing="compact">
+            <listitem>
+              <para>
+                Links: Fade-In
+              </para>
+            </listitem>
+            <listitem>
+              <para>
+                Rechts: Fade-Out
+              </para>
+            </listitem>
+          </itemizedlist>
+        </listitem>
+      </itemizedlist>
+    </section>
+    <section xml:id="edit-duplicate">
+      <title>5.5 Duplizieren</title>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            <emphasis role="strong">Alt gedrückt halten + Clip
+            ziehen</emphasis> → Clip wird dupliziert.
+          </para>
+        </listitem>
+      </itemizedlist>
+    </section>
+  </section>
+  <section xml:id="context">
+    <title>6. Kontextmenü &amp; Effekte</title>
+    <section xml:id="context-open">
+      <title>6.1 Kontextmenü öffnen</title>
+      <para>
+        <emphasis role="strong">Rechtsklick auf einen Clip</emphasis>
+        öffnet ein Kontextmenü.
+      </para>
+    </section>
+    <section xml:id="context-fx">
+      <title>6.2 Audioeffekte</title>
+      <para>
+        Wichtige Einträge (Auszug):
+      </para>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            <emphasis role="strong">Mute Clip</emphasis> – Clip
+            stummschalten.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Mark/Unmark</emphasis> – Clip
+            logisch markieren (z. B. für späteres Löschen).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Farbe</emphasis> → Untermenü:
+            Standard, Orange, Rot, Grün, Gelb, Lila, Rosa, Blau.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Reverse…</emphasis> – Clip rückwärts
+            abspielen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Phase invertieren…</emphasis> –
+            Phasendrehung für Summenprobleme.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Saturation… / Distortion…</emphasis>
+            – Klangfärbung.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Echo… / Hall…</emphasis> – Effekte;
+            beim Export werden sie offline angewandt.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Compressor… / Expander…</emphasis> –
+            Dynamikbearbeitung (Kompressor/Gate).
+          </para>
+        </listitem>
+      </itemizedlist>
+      <para>
+        Dialogs (FX) nutzen ein Overlay mit
+        <emphasis role="strong">OK/Cancel</emphasis>.
+      </para>
+    </section>
+  </section>
+  <section xml:id="beat">
+    <title>7. Beatgrid &amp; Sampling: Beat samplen und choppen</title>
+    <para>
+      Jetzt zum konkreten Workflow mit dem Beatgrid.
+    </para>
+    <section xml:id="beat-grid">
+      <title>7.1 Grid vorbereiten</title>
+      <orderedlist spacing="compact">
+        <listitem>
+          <para>
+            BPM deines Beats herausfinden (z. B. 90, 120…).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            Im Toolbar bei <emphasis role="strong">BPM</emphasis> den
+            Wert eintragen – z. B. <literal>90</literal>.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Grid</emphasis> auf passende
+            Auflösung stellen:
+          </para>
+          <itemizedlist spacing="compact">
+            <listitem>
+              <para>
+                für grobe Chops: <literal>1/4</literal> oder
+                <literal>1/8</literal>
+              </para>
+            </listitem>
+            <listitem>
+              <para>
+                für feine Slices: <literal>1/16</literal>
+              </para>
+            </listitem>
+          </itemizedlist>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Grid</emphasis>-Checkbox aktivieren,
+            <emphasis role="strong">Snap</emphasis> aktiv lassen.
+          </para>
+        </listitem>
+      </orderedlist>
+      <para>
+        Die DAW berechnet daraus die Grid-Schrittweite in Sekunden
+        (<literal>60/BPM</literal>) und zeichnet ein Raster (dünne
+        Linien für Unterteilungen, dicke Linien für Taktanfänge).
+      </para>
+    </section>
+    <section xml:id="beat-import">
+      <title>7.2 Beat importieren</title>
+      <orderedlist spacing="compact">
+        <listitem>
+          <para>
+            <literal>Audio importieren</literal> → Drumloop/Beat
+            auswählen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            Clip auf Spur an gewünschte Position schieben.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            Bei Bedarf Clip-Start so zurechtschieben/trimmen, dass der
+            erste Schlag auf einem Bar-Start (dicke Grid-Linie) liegt.
+          </para>
+        </listitem>
+      </orderedlist>
+    </section>
+    <section xml:id="beat-chops">
+      <title>7.3 Chops erstellen</title>
+      <orderedlist spacing="compact">
+        <listitem>
+          <para>
+            Playhead auf den <emphasis role="strong">ersten
+            Schnittpunkt</emphasis> setzen (z. B. 1. Kick).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Taste B</emphasis> drücken → Clip
+            wird am Playhead gesplittet.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            Playhead weiter auf das nächste Grid-Raster verschieben (z.
+            B. jede 1/4 oder 1/8 Note) → erneut
+            <emphasis role="strong">B</emphasis> drücken.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            Wiederholen, bis du den Loop in einzelne Teile (Chops)
+            zerteilst.
+          </para>
+        </listitem>
+      </orderedlist>
+      <para>
+        <literal>splitClipAtPlayhead</literal> sorgt dafür, dass
+        verlinkte Clips (z. B. L/R-Kanäle bei 2-Spur-Mono) synchron
+        geschnitten werden, wenn „Link-Clips“ aktiv ist.
+      </para>
+    </section>
+    <section xml:id="beat-rearrange">
+      <title>7.4 Rearrangement &amp; kreative Edits</title>
+      <para>
+        Jetzt kannst du jeden Chop:
+      </para>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            <emphasis role="strong">Verschieben</emphasis> (Shuffles,
+            neue Patterns).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Löschen</emphasis> (Lücken lassen,
+            Ghostbeats).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Reverse</emphasis> auf einzelne
+            Chops anwenden.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Fades</emphasis> setzen, um Clicks
+            zu vermeiden.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            Farben vergeben (z. B. Kicks rot, Snares gelb), um
+            Orientierung zu haben.
+          </para>
+        </listitem>
+      </itemizedlist>
+      <para>
+        So lässt sich sehr schnell ein komplett neues Pattern aus einem
+        bestehenden Loop bauen – perfekt auch für
+        <emphasis role="strong">Radio-Jingles</emphasis> oder kurze
+        Beat-Schnipsel im Hörspiel.
+      </para>
+    </section>
+  </section>
+  <section xml:id="radio">
+    <title>8. Radio-Hörspiel: Beispiel-Workflow</title>
+    <para>
+      Für ein kleines Hörspiel / Radio-Feature:
+    </para>
+    <section xml:id="radio-tracks">
+      <title>8.1 Spurlayout</title>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            <emphasis role="strong">Spur 1–2:</emphasis> Sprecher 1
+            &amp; Sprecher 2 (je nach Setup Mono oder 2-Mono-Aufnahme).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Spur 3:</emphasis> Atmo (Stadt,
+            Wald, Raumklang).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Spur 4:</emphasis> Musikbett /
+            Beats.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Spur 5:</emphasis>
+            Geräuschkulisse/FX (Tür, Schritte, etc.).
+          </para>
+        </listitem>
+      </itemizedlist>
+    </section>
+    <section xml:id="radio-record">
+      <title>8.2 Aufnahme &amp; Import</title>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            Sprecher über Record-Modus „Stereo/Mono → 2 Mono-Tracks
+            (L/R)“ einfangen, damit beide sauber getrennt sind.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            Atmo &amp; FX als Audiodateien importieren.
+          </para>
+        </listitem>
+      </itemizedlist>
+    </section>
+    <section xml:id="radio-edit">
+      <title>8.3 Schnitt &amp; Dramaturgie</title>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            Dialoge mit <emphasis role="strong">B</emphasis> am Playhead
+            schneiden, Versprecher löschen, Pausen anpassen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            Atmo-Clips im Hintergrund länger laufen lassen, mit
+            Volume/Auto-Fades abhängen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            Musikbett als Loop mit Beatgrid zerschneiden und
+            dramaturgisch einsetzen (z. B. Takte kürzen vor einem
+            Cliffhanger).
+          </para>
+        </listitem>
+      </itemizedlist>
+      <para>
+        <emphasis role="strong">Effekte:</emphasis>
+      </para>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            Leichte <emphasis role="strong">Hall</emphasis> auf Sprecher
+            für bestimmte Räume (Bad, Kirche).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Echo</emphasis> für Telefonstimme
+            oder Off-Halluzination.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Compressor</emphasis> für den
+            Sprecherbus, damit alles schön „radiomäßig“ nach vorne
+            kommt.
+          </para>
+        </listitem>
+      </itemizedlist>
+    </section>
+  </section>
+  <section xml:id="export">
+    <title>9. Export von Hörspiel / Beat</title>
+    <section xml:id="export-options">
+      <title>9.0 Export-Optionen</title>
+      <para>
+        Im Export-Popup:
+      </para>
+      <orderedlist spacing="compact">
+        <listitem>
+          <para>
+            <emphasis role="strong">Export</emphasis>-Button klicken →
+            Export-Overlay.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            Variante wählen:
+          </para>
+          <itemizedlist spacing="compact">
+            <listitem>
+              <para>
+                <emphasis role="strong">Stereo-Mix als WAV</emphasis> –
+                Master für weitere Bearbeitung/Mastering.
+              </para>
+            </listitem>
+            <listitem>
+              <para>
+                <emphasis role="strong">Stems als WAV (ZIP)</emphasis> –
+                jede Spur als einzelne Datei (gut für Kollaborationen).
+              </para>
+            </listitem>
+            <listitem>
+              <para>
+                <emphasis role="strong">Stereo-Mix als MP3</emphasis> –
+                direkt sendefähig / Social Media.
+              </para>
+            </listitem>
+          </itemizedlist>
+        </listitem>
+        <listitem>
+          <para>
+            Bei MP3 die <emphasis role="strong">Bitrate</emphasis>
+            auswählen (z. B. 192 oder 320 kbps).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            Fortschritt über Balken verfolgen; Datei wird mit
+            Projektname + Datum benannt.
+          </para>
+        </listitem>
+      </orderedlist>
+    </section>
+    <section xml:id="export-samplerate">
+      <title>9.1 WICHTIG bei Pitch-Problemen (Samplerate)</title>
+<literallayout><emphasis role="strong">Achtung:</emphasis>
+Wenn dein exportiertes File hörbar <emphasis role="strong">zu tief</emphasis> oder <emphasis role="strong">zu hoch</emphasis> klingt (also deutlich herunter- oder hochgepitcht ist), wurde fast sicher die falsche <emphasis role="strong">Samplerate</emphasis> gewählt. Die Phantomcrew-DAW unterstützt aktuell nur die <emphasis role="strong">Samplerates, die dein Audio-Interface selbst anbietet</emphasis> – es findet <emphasis role="strong">kein automatisches Resampling</emphasis> statt.
+
+<emphasis role="underline">Wichtig:</emphasis></literallayout>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            Projekt-Samplerate und Interface-Samplerate müssen
+            <emphasis role="strong">identisch</emphasis> sein (z. B.
+            beide 44.1 kHz oder beide 48 kHz).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            Die richtige Samplerate sollte bereits
+            <emphasis role="strong">vor der Aufnahme</emphasis>
+            eingestellt werden.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            Ein späteres „Geraderücken“ durch Resampling ist in der DAW
+            aktuell nicht möglich.
+          </para>
+        </listitem>
+      </itemizedlist>
+      <para>
+        Tipp: Teste deine komplette Pipeline einmal mit einem
+        <emphasis role="strong">kurzen Test-Sample</emphasis> (z. B.
+        eine kleine Sprachaufnahme). Nimm es mit der gewählten
+        Samplerate auf, exportiere es und höre es in einem externen
+        Player. Klingt es normal (nicht höher oder tiefer), ist die
+        Samplerate korrekt eingestellt.
+      </para>
+    </section>
+  </section>
+  <section xml:id="shortcuts">
+    <title>10. Tastatur-Shortcuts im Überblick</title>
+    <section xml:id="shortcuts-transport">
+      <title>Transport &amp; Schnitt</title>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            <emphasis role="strong">Space</emphasis> – Play/Pause
+            (sofern kein Eingabefeld fokussiert).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">B</emphasis> – Clip(s) am Playhead
+            splitten.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Delete</emphasis> oder
+            <emphasis role="strong">Backspace</emphasis> – ausgewählte
+            Clips löschen (oder Marker, wenn Marker selektiert sind).
+          </para>
+        </listitem>
+      </itemizedlist>
+    </section>
+    <section xml:id="shortcuts-navigation">
+      <title>Navigation (Pfeiltasten)</title>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            <emphasis role="strong">← / →</emphasis> – Playhead
+            Feinschritt (schnell Frame-/Tick-basiert navigieren).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">↑ / ↓</emphasis> – zur
+            vorherigen/nächsten Clip-Kante springen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Shift + ← / →</emphasis> – großer
+            Sprung (z. B. 1 Takt / Bar).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Shift + ↑</emphasis> –
+            Projektanfang.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Shift + ↓</emphasis> – Projektende.
+          </para>
+        </listitem>
+      </itemizedlist>
+    </section>
+    <section xml:id="shortcuts-markers">
+      <title>Marker</title>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            <emphasis role="strong">M</emphasis> – Marker am Playhead
+            anlegen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Alt + M</emphasis> – zum nächsten
+            Marker springen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Alt + Shift + M</emphasis> – zum
+            vorherigen Marker springen.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Delete / Backspace</emphasis> –
+            löscht selektierte Marker (wenn Marker selektiert sind).
+          </para>
+        </listitem>
+      </itemizedlist>
+    </section>
+    <section xml:id="shortcuts-undo">
+      <title>Undo / Redo</title>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            <emphasis role="strong">Strg/⌘ + Z</emphasis> – Undo.
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Strg/⌘ + Y</emphasis> oder
+            <emphasis role="strong">Strg/⌘ + Shift + Z</emphasis> –
+            Redo.
+          </para>
+        </listitem>
+      </itemizedlist>
+    </section>
+    <section xml:id="shortcuts-copy">
+      <title>Copy / Paste Clips</title>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            <emphasis role="strong">Strg/⌘ + C</emphasis> – ausgewählten
+            Clip kopieren (inkl. FX, Farbe, Fades etc.).
+          </para>
+        </listitem>
+        <listitem>
+          <para>
+            <emphasis role="strong">Strg/⌘ + V</emphasis> – kopierten
+            Clip auf gewählter Spur an Playhead-Position einfügen (mit
+            Snap, falls aktiv).
+          </para>
+        </listitem>
+      </itemizedlist>
+    </section>
+    <section xml:id="shortcuts-duplicate">
+      <title>Duplizieren</title>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            <emphasis role="strong">Alt + Drag</emphasis> – Clip
+            duplizieren.
+          </para>
+        </listitem>
+      </itemizedlist>
+    </section>
+    <section xml:id="shortcuts-zoom">
+      <title>Zoom</title>
+      <itemizedlist spacing="compact">
+        <listitem>
+          <para>
+            <emphasis role="strong">Ctrl + Scroll</emphasis> (oder
+            <emphasis role="strong">⌘ + Scroll</emphasis>) – Timeline
+            zoomen.
+          </para>
+        </listitem>
+      </itemizedlist>
+<literallayout><emphasis role="strong">Hinweis</emphasis>
+Fades sind bei kurzen Snippets wichtig, um hörbare „Klicks“ am Clipstart zu vermeiden.</literallayout>
+<literallayout><emphasis role="strong">Profi-Tipp</emphasis>
+Alt+Drag ist meist schneller als Copy+Paste, wenn man Rhythmen neu arrangiert.</literallayout>
+      <para>
+        Damit ist das Grundwissen vollständig – inklusive Recording,
+        Beatgrid, Effekten, Hörspiel, Export, Samplerate-Fallstricken
+        und Shortcuts.
+      </para>
+    </section>
+  </section>
+</article>

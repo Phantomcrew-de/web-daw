@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.0.7
+
+- Handbuch integriert: „?“ oben rechts in der DAW (oder F1) öffnet das Handbuch als Fenster über dem
+  Editor – die Sitzung bleibt erhalten, Esc schließt. Deutsch/Englisch, Suche, Hell/Dunkel passend zur DAW.
+- Eigene Handbuch-Seite `help.html` (CSP-konform: keine Inline-Skripte, Suche ohne innerHTML).
+- Handbuch-Downloads als PDF, EPUB, DOCX, Markdown und XML (DocBook 5) in beiden Sprachen –
+  auf der Download-Seite und im Handbuch selbst. Neu erzeugen mit `npm run handbook`.
+- Handbuch ergänzt um die Mehrkanal-Aufnahme (3/4/8 Mono-Spuren).
+- `frame-ancestors`/`X-Frame-Options` von „none/DENY“ auf „self/SAMEORIGIN“, damit die DAW ihr
+  eigenes Handbuch einbetten darf; fremde Seiten können die DAW weiterhin nicht einbetten.
+
+## 2.0.6
+
+- Web-Version auf eigenem Server: MP3-Export und Projekt speichern scheiterten mit 404, wenn
+  src/ statt der fertigen Web-Version hochgeladen wurde (vendor/ fehlte). Bibliotheken liegen jetzt
+  im Repository; der Build erzeugt zusätzlich Phantomcrew-WebDAW-web.zip (auch im Release) und
+  prüft die Vollständigkeit. Fehlermeldung nennt die fehlende Datei.
+- Light-Mode: Transport-Buttons (vorher dunkelblau auf dunkelblau), Raster, Lineal, Spurtrenner
+  und Fade-Rampen deutlich kontrastreicher.
+- Download-Seite im dunklen Design, Hero-Waveform wie eine echte lange Aufnahme (Peak + RMS)
+  statt Wiederholungsmuster; zusätzlicher Download „Für den eigenen Webserver“.
+
 ## 2.0.5
 
 - Mehrspur-Aufnahme: Record-Modi „Mehrkanal → 3 / 4 / 8 Mono-Tracks“. Jeder Eingang des

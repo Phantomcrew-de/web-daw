@@ -14,12 +14,15 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = path.join(ROOT, "src");
 const DIST = path.join(ROOT, "dist");
 const WEB = path.join(DIST, "web");
 const DOWNLOAD_URL = process.env.PCDAW_DOWNLOAD_URL || "https://github.com/Phantomcrew-de/web-daw/releases/latest";
+/** Einzeldatei hat keine help.html daneben → Online-Handbuch (GitHub Pages) */
+const HELP_URL = process.env.PCDAW_HELP_URL || "https://phantomcrew-de.github.io/web-daw/help.html";
 
 function rmrf(p) { fs.rmSync(p, { recursive: true, force: true }); }
 
@@ -137,6 +140,8 @@ function buildStandalone() {
         .replace(/<link rel="icon"[^>]*>/, `<link rel="icon" href="${icon}">`)
         .replace(/<link rel="stylesheet" href="css\/daw.css">/, () => `<style>${css}</style>`)
         .replace(/href="download.html"/, `href="${DOWNLOAD_URL}" target="_blank" rel="noopener noreferrer"`)
+        .replace('id="btnHelp"', `id="btnHelp" data-external="${HELP_URL}"`)
+        .replace(/<div id="helpOverlay"[\s\S]*?<\/iframe>\s*<\/div>\s*<\/div>/, "")
         .replace(/<script type="module" src="js\/main.js"><\/script>/,
             () => scripts.map(s => `<script>${s.replace(/<\/script/gi, "<\\/script")}</script>`).join("\n"));
     if (out.includes('src="js/main.js"')) throw new Error("Script-Platzhalter in index.html nicht gefunden");
@@ -162,6 +167,47 @@ function bundleWeb() {
     rmrf(path.join(WEB, "js", "main.js"));
 }
 
+/** Bricht ab, wenn für die Web-Version nötige Dateien fehlen (statt 404 erst im Browser). */
+function checkWebComplete() {
+    const need = ["index.html", "download.html", "help.html", "js/app.js", "js/help.js", "js/rec-peaks-worklet.js",
+        "css/daw.css", "css/help.css", "vendor/jszip.min.js", "vendor/lame.min.js",
+        ...["Handbuch", "Manual"].flatMap(n => ["pdf", "epub", "docx", "md", "xml"]
+            .map(ext => `handbook/Phantomcrew-WebDAW-${n}.${ext}`))];
+    const missing = need.filter(f => !fs.existsSync(path.join(WEB, f)));
+    if (missing.length) {
+        const msg = `Web-Version unvollständig, es fehlt: ${missing.join(", ")} – bitte "npm install" ausführen.`;
+        if (process.env.CI || process.argv.includes("--strict")) throw new Error(msg);
+        console.warn("WARNUNG: " + msg);
+    }
+}
+
+/** dist/web als ZIP – genau diesen Inhalt per FTP auf den Webserver laden */
+async function zipWeb() {
+    let JSZip;
+    try { JSZip = createRequire(import.meta.url)("jszip"); } catch (_) {
+        console.warn("WARNUNG: jszip nicht installiert – Phantomcrew-WebDAW-web.zip wird nicht erzeugt.");
+        return;
+    }
+    const zip = new JSZip();
+    const add = (dir, rel) => {
+        for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+            const full = path.join(dir, e.name);
+            const r = rel ? `${rel}/${e.name}` : e.name;
+            if (e.isDirectory()) add(full, r);
+            else zip.file(r, fs.readFileSync(full));
+        }
+    };
+    add(WEB, "");
+    zip.file("LIESMICH.txt",
+        "Phantomcrew Web DAW – Web-Version\n\n" +
+        "Den gesamten Inhalt dieses Archivs (index.html, download.html, js/, css/, vendor/, assets/ …)\n" +
+        "per FTP in das gewünschte Verzeichnis des Webservers hochladen. Ordnerstruktur beibehalten.\n" +
+        "Wichtig: HTTPS verwenden – sonst ist kein Mikrofonzugriff möglich.\n" +
+        "Empfohlene Sicherheits-Header: siehe docs/HOSTING.md im Repository.\n");
+    const buf = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+    fs.writeFileSync(path.join(DIST, "Phantomcrew-WebDAW-web.zip"), buf);
+}
+
 function ensureVendor() {
     const want = [
         ["jszip/dist/jszip.min.js", "jszip.min.js"],
@@ -176,7 +222,7 @@ function ensureVendor() {
     }
 }
 
-function main() {
+async function main() {
     const onlyCheck = process.argv.includes("--check");
     if (onlyCheck) {
         const { modules } = bundle(path.join(SRC, "js", "main.js"));
@@ -188,10 +234,12 @@ function main() {
     fs.mkdirSync(DIST, { recursive: true });
     copyDir(SRC, WEB);
     bundleWeb();
+    checkWebComplete();
     buildStandalone();
-    console.log("Build fertig: dist/web/ und dist/webdaw-standalone.html");
+    await zipWeb();
+    console.log("Build fertig: dist/web/, dist/Phantomcrew-WebDAW-web.zip (für FTP/Webserver) und dist/webdaw-standalone.html");
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-    main();
+    main().catch(err => { console.error(err.message || err); process.exit(1); });
 }

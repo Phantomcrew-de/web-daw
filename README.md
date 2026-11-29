@@ -17,6 +17,19 @@ Das Skript installiert bei Bedarf Node.js und die GitHub CLI, meldet dich bei Gi
 erzeugt das Lockfile, testet, lädt alles nach `main` hoch, aktiviert GitHub Pages und
 startet per Versions-Tag die Builds für Windows, macOS, Linux und Android.
 
+
+## Handbuch
+
+`src/help.html` ist das Handbuch (DE/EN). In der DAW öffnet es der „?“-Button oben rechts.
+Die Download-Fassungen in `src/handbook/` (PDF, EPUB, DOCX, MD, XML) werden nach Änderungen am
+Handbuch neu erzeugt mit:
+
+```bash
+brew install pandoc                 # einmalig (macOS)
+npx playwright install chromium     # einmalig
+npm run handbook
+```
+
 ## Erste Einrichtung (einmalig, manuell)
 
 ```bash

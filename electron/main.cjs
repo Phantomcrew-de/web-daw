@@ -33,7 +33,7 @@ const CSP = [
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",
-    "frame-ancestors 'none'"
+    "frame-ancestors 'self'"
 ].join("; ");
 
 const MIME = {
@@ -45,6 +45,11 @@ const MIME = {
     ".png": "image/png",
     ".ico": "image/x-icon",
     ".wav": "audio/wav",
+    ".pdf": "application/pdf",
+    ".epub": "application/epub+zip",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".md": "text/markdown; charset=utf-8",
+    ".xml": "application/xml; charset=utf-8",
     ".pcdawproj": "application/octet-stream"
 };
 

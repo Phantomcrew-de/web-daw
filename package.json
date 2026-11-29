@@ -1,7 +1,7 @@
 {
   "name": "phantomcrew-web-daw",
   "productName": "Phantomcrew Web DAW",
-  "version": "2.0.5",
+  "version": "2.0.7",
   "description": "Mehrspur-Audio-Editor im Browser und als Desktop-/Android-App",
   "author": {
     "name": "Phantomcrew",
@@ -34,7 +34,8 @@
     "dist:win": "npm run build && electron-builder --win --publish never",
     "dist:linux": "npm run build && electron-builder --linux --publish never",
     "android:prepare": "npm run build && node scripts/android-prepare.mjs",
-    "android:build": "npm run android:prepare && cd android && ./gradlew assembleRelease"
+    "android:build": "npm run android:prepare && cd android && ./gradlew assembleRelease",
+    "handbook": "node scripts/build-handbook.mjs"
   },
   "dependencies": {
     "jszip": "3.10.1",

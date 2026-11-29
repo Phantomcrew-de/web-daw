@@ -3,10 +3,12 @@
     --navy: #000436;
     --lane: #1D3A69;
     --red: #FF5050;
-    --paper: #ECEBED;
     --gold: #C99443;
-    --ink: #000436;
-    --mute: #4a5272;
+    --page: #050a33;      /* Seite: Markennavy, minimal aufgehellt */
+    --well: #020524;      /* Spur-Bereich, tiefer als die Seite (wie die Lanes in der DAW) */
+    --rule: rgba(236, 235, 237, 0.16);
+    --ink: #ECEBED;
+    --mute: #a3a9c9;
     --head: "Avenir Next Condensed", "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
     --body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
@@ -17,8 +19,9 @@ html { -webkit-text-size-adjust: 100%; }
 
 body {
     margin: 0;
-    background: var(--paper);
+    background: var(--page);
     color: var(--ink);
+    color-scheme: dark;
     font: 17px/1.55 var(--body);
 }
 
@@ -30,7 +33,7 @@ a:focus-visible, summary:focus-visible, .btn:focus-visible, .clip:focus-visible 
 
 code {
     font-size: 0.9em;
-    background: rgba(0, 4, 54, 0.07);
+    background: rgba(236, 235, 237, 0.1);
     padding: 1px 5px;
     border-radius: 4px;
     overflow-wrap: anywhere;
@@ -39,6 +42,7 @@ code {
 /* ---------- Hero ---------- */
 .hero {
     background: var(--navy);
+    border-bottom: 1px solid var(--rule);
     color: #fff;
     padding: 0 clamp(20px, 5vw, 72px) 0;
     overflow: hidden;
@@ -132,7 +136,9 @@ h1 {
     background: var(--lane);
     border-radius: 0 0 6px 6px;
 }
-.wave path { stroke: var(--red); stroke-width: 1.4; fill: none; vector-effect: non-scaling-stroke; }
+.wave .peak { fill: var(--red); opacity: 0.45; }
+.wave .rms { fill: var(--red); }
+.wave .center { stroke: rgba(255, 255, 255, 0.18); stroke-width: 1; vector-effect: non-scaling-stroke; }
 
 .playhead {
     position: absolute;
@@ -164,19 +170,19 @@ main { padding: 0 clamp(20px, 5vw, 72px); }
 .session-head p { color: var(--mute); margin: 8px 0 0; }
 
 .lanes {
-    border-top: 2px solid var(--navy);
+    border-top: 2px solid var(--red);
 }
 
 .lane {
     display: grid;
     grid-template-columns: minmax(150px, 220px) 1fr;
-    border-bottom: 1px solid #c9c7cf;
+    border-bottom: 1px solid var(--rule);
     position: relative;
 }
 
 .lane-header {
     padding: 18px 18px 18px 0;
-    border-right: 2px solid var(--navy);
+    border-right: 2px solid var(--rule);
 }
 .lane-header h3 { font-size: 1.35rem; font-weight: 700; }
 .lane-header p { margin: 2px 0 0; font-size: 0.85rem; color: var(--mute); }
@@ -188,7 +194,8 @@ main { padding: 0 clamp(20px, 5vw, 72px); }
     padding: 14px 0 14px 16px;
     align-items: center;
     /* Grid wie in der DAW */
-    background-image: linear-gradient(to right, rgba(0, 4, 54, 0.07) 1px, transparent 1px);
+    background-color: var(--well);
+    background-image: linear-gradient(to right, rgba(236, 235, 237, 0.06) 1px, transparent 1px);
     background-size: 48px 100%;
 }
 
@@ -209,9 +216,9 @@ main { padding: 0 clamp(20px, 5vw, 72px); }
 .clip strong { font-size: 1rem; }
 .clip span { font-size: 0.8rem; color: rgba(255, 255, 255, 0.75); }
 .clip:hover { background: #24477f; }
-.clip-alt { background: transparent; color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--lane); border-left-color: var(--lane); }
+.clip-alt { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px #3b5f9c; border-left-color: #3b5f9c; }
 .clip-alt span { color: var(--mute); }
-.clip-alt:hover { background: rgba(29, 58, 105, 0.08); }
+.clip-alt:hover { background: rgba(59, 95, 156, 0.2); }
 
 /* Empfohlene Spur: "armed" wie in der DAW */
 .lane.is-recommended .lane-header h3::after {
@@ -225,17 +232,18 @@ main { padding: 0 clamp(20px, 5vw, 72px); }
     padding: 4px 7px;
     border-radius: 4px;
 }
-.lane.is-recommended { background: rgba(201, 148, 67, 0.09); }
+.lane.is-recommended { background: rgba(201, 148, 67, 0.1); }
 
 /* ---------- Hinweise ---------- */
 .notes { max-width: 46rem; padding: 36px 0 8px; }
-.notes p { color: #26304f; }
+.notes p { color: var(--mute); }
 
 details {
-    border-bottom: 1px solid #c9c7cf;
+    border-bottom: 1px solid var(--rule);
     padding: 12px 0;
 }
-details:first-of-type { border-top: 1px solid #c9c7cf; }
+details:first-of-type { border-top: 1px solid var(--rule); }
+details p { color: var(--mute); }
 summary { cursor: pointer; font-weight: 600; }
 details p { margin: 8px 0 2px; }
 
@@ -245,12 +253,14 @@ ul.plain li { margin: 6px 0; }
 .privacy-strip {
     margin: 48px 0 0;
     padding: 22px 0;
-    border-top: 2px solid var(--navy);
+    border-top: 1px solid var(--rule);
     max-width: 46rem;
 }
 .privacy-strip p { margin: 0; }
 
 .footer {
+    border-top: 1px solid var(--rule);
+    color: var(--mute);
     display: flex;
     flex-wrap: wrap;
     gap: 22px;
@@ -260,9 +270,10 @@ ul.plain li { margin: 6px 0; }
 
 /* ---------- Rechtstexte ---------- */
 .legal { max-width: 46rem; padding: 40px 0 20px; }
-.legal h1 { font-size: clamp(2rem, 4vw, 2.8rem); color: var(--navy); }
+.legal h1 { font-size: clamp(2rem, 4vw, 2.8rem); }
+.legal p { color: var(--mute); }
 .legal h2 { font-size: 1.35rem; margin: 30px 0 6px; }
-.legal .todo { background: #fff3cd; padding: 2px 6px; border-radius: 4px; }
+.legal .todo { background: rgba(201, 148, 67, 0.25); color: #f3d7a8; padding: 2px 6px; border-radius: 4px; }
 .legal-top { background: var(--navy); color: #fff; padding: 0 clamp(20px, 5vw, 72px); }
 
 /* ---------- Mobil ---------- */
@@ -272,4 +283,9 @@ ul.plain li { margin: 6px 0; }
     .lane-clips { padding: 6px 0 16px; background-image: none; }
     .clip { flex: 1 1 100%; }
     .ruler span:nth-child(even) { visibility: hidden; }
+}
+
+.topbar-links { display: flex; gap: 22px; }
+@media (max-width: 560px) {
+    .topbar-links .topbar-link[href="index.html"] { display: none; }
 }

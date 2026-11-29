@@ -135,8 +135,9 @@ fi
 
 step "Tests und Test-Build"
 npm test
-npm run build
+npm run build -- --strict
 ok "Tests grün, Build in dist/ erzeugt"
+echo "  Für FTP/eigenen Webserver: Inhalt von dist/web hochladen (oder dist/Phantomcrew-WebDAW-web.zip entpacken)."
 
 # ---------- Version ----------
 step "Version festlegen"

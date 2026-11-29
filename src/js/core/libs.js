@@ -12,7 +12,13 @@ function loadScript(src) {
         s.src = src;
         s.async = true;
         s.onload = () => resolve();
-        s.onerror = () => { pending.delete(src); reject(new Error(`${src} konnte nicht geladen werden`)); };
+        s.onerror = () => {
+            pending.delete(src);
+            const err = new Error(`Die Datei „${src}“ fehlt auf dem Server. Bitte die komplette Web-Version ` +
+                `hochladen (Inhalt von dist/web bzw. Phantomcrew-WebDAW-web.zip aus dem GitHub-Release).`);
+            err.userFacing = true;
+            reject(err);
+        };
         document.head.appendChild(s);
     });
     pending.set(src, p);

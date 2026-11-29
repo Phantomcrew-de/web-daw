@@ -167,6 +167,7 @@ jobs:
           mkdir -p out
           cp artifacts/* out/
           cp dist/webdaw-standalone.html out/Phantomcrew-WebDAW-standalone.html
+          cp dist/Phantomcrew-WebDAW-web.zip out/Phantomcrew-WebDAW-web.zip
           cp dist/sbom.cdx.json out/Phantomcrew-WebDAW-sbom.cdx.json
           (cd out && sha256sum * > SHA256SUMS.txt)
           ls -la out

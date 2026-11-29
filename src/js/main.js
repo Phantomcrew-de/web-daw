@@ -29,6 +29,7 @@ import { syncTrackColumnHeight } from "./timeline/layout.js";
 import { initRecorder, initInputSelect } from "./audio/recorder.js";
 import { initMeters } from "./audio/meters.js";
 import { preloadLibsWhenIdle } from "./core/libs.js";
+import { initHelp } from "./ui/help.js";
 
 function boot() {
     initProjectState();
@@ -38,6 +39,7 @@ function boot() {
     initImport();
     initControls();
     initKeyboard();
+    initHelp();
     initNavigation();
     initRecorder();
     initInputSelect();

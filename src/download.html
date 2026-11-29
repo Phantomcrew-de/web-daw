@@ -16,7 +16,10 @@
 <header class="hero">
     <nav class="topbar" aria-label="Seitennavigation">
         <a class="brand" href="index.html">Phantomcrew <span>Web DAW</span></a>
-        <a class="topbar-link" href="index.html">Im Browser öffnen</a>
+        <span class="topbar-links">
+            <a class="topbar-link" href="help.html">Handbuch</a>
+            <a class="topbar-link" href="index.html">Im Browser öffnen</a>
+        </span>
     </nav>
 
     <div class="hero-copy">
@@ -36,7 +39,9 @@
             <span>0:00:00</span><span>0:30:00</span><span>1:00:00</span><span>1:30:00</span><span>2:00:00</span>
         </div>
         <svg class="wave" viewBox="0 0 1200 120" preserveAspectRatio="none">
-            <path id="wavePath" d=""/>
+            <path class="peak" id="wavePeak" d=""/>
+            <path class="rms" id="waveRms" d=""/>
+            <line class="center" x1="0" y1="60" x2="1200" y2="60"/>
         </svg>
         <div class="playhead"></div>
     </figure>
@@ -116,6 +121,73 @@
                     <a class="clip clip-alt" data-file="Phantomcrew-WebDAW-standalone.html" href="#">
                         <strong>Einzeldatei</strong><span>.html, offline per Doppelklick</span>
                     </a>
+                    <a class="clip clip-alt" data-file="Phantomcrew-WebDAW-web.zip" href="#">
+                        <strong>Für den eigenen Webserver</strong><span>.zip, entpackt per FTP hochladen</span>
+                    </a>
+                </div>
+            </article>
+        </div>
+    </section>
+
+
+    <section id="handbuch" class="session" aria-labelledby="hb-title">
+        <div class="session-head">
+            <h2 id="hb-title">Handbuch</h2>
+            <p>Von der ersten Aufnahme bis zum Export: alle Funktionen und Tastenkürzel erklärt.
+                Online lesen oder in deinem Lieblingsformat herunterladen.</p>
+        </div>
+
+        <div class="lanes">
+            <article class="lane">
+                <div class="lane-header">
+                    <h3>Deutsch</h3>
+                    <p>Benutzerhandbuch</p>
+                </div>
+                <div class="lane-clips">
+                    <a class="clip" href="help.html?lang=de">
+                        <strong>Lesen</strong><span>im Browser, mit Suche</span>
+                    </a>
+                    <a class="clip clip-alt" href="handbook/Phantomcrew-WebDAW-Handbuch.pdf" download>
+                        <strong>PDF</strong><span>zum Drucken</span>
+                    </a>
+                    <a class="clip clip-alt" href="handbook/Phantomcrew-WebDAW-Handbuch.epub" download>
+                        <strong>EPUB</strong><span>für E-Reader</span>
+                    </a>
+                    <a class="clip clip-alt" href="handbook/Phantomcrew-WebDAW-Handbuch.docx" download>
+                        <strong>DOCX</strong><span>für Word</span>
+                    </a>
+                    <a class="clip clip-alt" href="handbook/Phantomcrew-WebDAW-Handbuch.md" download>
+                        <strong>Markdown</strong><span>Text, .md</span>
+                    </a>
+                    <a class="clip clip-alt" href="handbook/Phantomcrew-WebDAW-Handbuch.xml" download>
+                        <strong>XML</strong><span>DocBook 5</span>
+                    </a>
+                </div>
+            </article>
+            <article class="lane">
+                <div class="lane-header">
+                    <h3>English</h3>
+                    <p>User manual</p>
+                </div>
+                <div class="lane-clips">
+                    <a class="clip" href="help.html?lang=en">
+                        <strong>Read</strong><span>in the browser, searchable</span>
+                    </a>
+                    <a class="clip clip-alt" href="handbook/Phantomcrew-WebDAW-Manual.pdf" download>
+                        <strong>PDF</strong><span>for printing</span>
+                    </a>
+                    <a class="clip clip-alt" href="handbook/Phantomcrew-WebDAW-Manual.epub" download>
+                        <strong>EPUB</strong><span>for e-readers</span>
+                    </a>
+                    <a class="clip clip-alt" href="handbook/Phantomcrew-WebDAW-Manual.docx" download>
+                        <strong>DOCX</strong><span>for Word</span>
+                    </a>
+                    <a class="clip clip-alt" href="handbook/Phantomcrew-WebDAW-Manual.md" download>
+                        <strong>Markdown</strong><span>text, .md</span>
+                    </a>
+                    <a class="clip clip-alt" href="handbook/Phantomcrew-WebDAW-Manual.xml" download>
+                        <strong>XML</strong><span>DocBook 5</span>
+                    </a>
                 </div>
             </article>
         </div>
@@ -173,6 +245,7 @@
 <footer class="footer">
     <a href="privacy.html">Datenschutz</a>
     <a href="imprint.html">Impressum</a>
+    <a href="help.html">Handbuch</a>
     <a href="https://github.com/Phantomcrew-de/web-daw" rel="noopener noreferrer">Quellcode auf GitHub</a>
 </footer>
 

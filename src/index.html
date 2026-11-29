@@ -41,8 +41,20 @@
                 </div>
             </div>
         </div>
+        <button type="button" id="btnHelp" class="help-btn" title="Handbuch öffnen (F1)" aria-label="Handbuch öffnen">?</button>
     </div>
 </header>
+
+<div id="helpOverlay" class="help-overlay" role="dialog" aria-modal="true" aria-label="Handbuch" hidden>
+    <div class="help-panel">
+        <div class="help-panel-bar">
+            <span>Handbuch</span>
+            <a id="helpNewTab" href="help.html" target="_blank" rel="noopener">In neuem Tab öffnen</a>
+            <button type="button" id="btnHelpClose" title="Schließen (Esc)" aria-label="Handbuch schließen">✕</button>
+        </div>
+        <iframe id="helpFrame" title="Handbuch der Phantomcrew Web DAW"></iframe>
+    </div>
+</div>
 
 <div id="toolbar" class="slim-toolbar">
     <div class="tb-left">

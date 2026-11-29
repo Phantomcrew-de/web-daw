@@ -3,7 +3,7 @@ import globals from "globals";
 export default [
     {
         files: ["src/js/**/*.js"],
-        ignores: ["src/js/landing.js"],
+        ignores: ["src/js/landing.js", "src/js/help.js"],
         languageOptions: {
             ecmaVersion: 2023,
             sourceType: "module",
@@ -26,7 +26,7 @@ export default [
         }
     },
     {
-        files: ["src/js/landing.js"],
+        files: ["src/js/landing.js", "src/js/help.js"],
         languageOptions: { ecmaVersion: 2023, sourceType: "script", globals: { ...globals.browser } }
     },
     {

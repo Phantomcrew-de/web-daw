@@ -81,11 +81,11 @@ function drawRuler(vw, isDark) {
     const t0 = win.start / p;
     const t1 = (win.start + win.width) / p;
 
-    ctx.fillStyle = isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.25)";
+    ctx.fillStyle = isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,40,0.4)";
     for (let k = Math.max(0, Math.floor(t0 / minor)), k1 = Math.ceil(t1 / minor); k <= k1; k++) {
         ctx.fillRect(Math.round(k * minor * p - win.start), RULER_HEIGHT - 5, 1, 5);
     }
-    ctx.fillStyle = isDark ? "rgba(255,255,255,0.65)" : "rgba(0,0,0,0.6)";
+    ctx.fillStyle = isDark ? "rgba(255,255,255,0.65)" : "rgba(0,0,40,0.8)";
     ctx.font = "10px sans-serif";
     ctx.textBaseline = "top";
     for (let k = Math.max(0, Math.floor(t0 / step)), k1 = Math.ceil(t1 / step); k <= k1; k++) {
@@ -121,8 +121,8 @@ function drawGrid(vw, scrollTop, editorH, isDark) {
     if (!state.gridVisible || visH <= 0) return;
 
     const lines = computeGridLines(win.start / p, (win.start + win.width) / p, p, win.start, 8);
-    const thin = isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.10)";
-    const thick = isDark ? "rgba(255,255,255,0.35)" : "rgba(0,0,0,0.25)";
+    const thin = isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,40,0.16)";
+    const thick = isDark ? "rgba(255,255,255,0.35)" : "rgba(0,0,40,0.45)";
     ctx.fillStyle = thin;
     for (const l of lines) {
         if (!l.bar) ctx.fillRect(Math.round(l.x * ratio), 0, Math.max(1, Math.round(ratio)), h);
