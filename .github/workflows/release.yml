@@ -146,7 +146,7 @@ jobs:
       - run: npm run build
       - run: npm run sbom
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           path: artifacts
           merge-multiple: true
@@ -160,7 +160,11 @@ jobs:
           (cd out && sha256sum * > SHA256SUMS.txt)
           ls -la out
 
+      # Provenance-Attestierungen bietet GitHub nur für öffentliche Repos (oder Organisationen mit
+      # passendem Plan) an – bei privaten Repos wird der Schritt übersprungen und blockiert nichts.
       - name: Build-Provenance (SLSA) signieren
+        if: ${{ !github.event.repository.private }}
+        continue-on-error: true
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: "out/*"

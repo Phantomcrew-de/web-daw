@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.2
+
+- Release-Workflow: Build-Provenance nur bei öffentlichem Repository (GitHub unterstützt
+  Attestierungen für private Repos von Privatkonten nicht) – blockiert das Release nicht mehr.
+
 ## 2.0.1
 
 - Release-Workflow: Android-Build repariert (setup-android@v3 scheiterte an „sdkmanager tools“,
