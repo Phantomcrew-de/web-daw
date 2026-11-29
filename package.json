@@ -46,7 +46,7 @@
     "@capacitor/core": "^8.0.0",
     "@capacitor/filesystem": "^8.0.0",
     "@capacitor/share": "^8.0.0",
-    "@cyclonedx/cyclonedx-npm": "^4.0.0",
+    "@cyclonedx/cyclonedx-npm": "^7.0.1",
     "@electron/fuses": "^1.8.0",
     "electron": "^45.3.3",
     "electron-builder": "^26.0.12",
