@@ -38,7 +38,7 @@
     "handbook": "node scripts/build-handbook.mjs"
   },
   "dependencies": {
-    "jszip": "3.10.1",
+    "jszip": "3.10.2",
     "lamejs": "1.2.1"
   },
   "devDependencies": {
