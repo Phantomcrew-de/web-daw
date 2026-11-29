@@ -347,9 +347,8 @@
     </div>
 </div>
 
-<!-- Lokal ausgelieferte Bibliotheken (kein CDN → keine Datenübermittlung an Dritte) -->
-<script src="vendor/jszip.min.js"></script>
-<script src="vendor/lame.min.js"></script>
+<!-- Bibliotheken (JSZip, lamejs) werden lokal und erst bei Bedarf geladen (core/libs.js).
+     Im Build wird diese Zeile durch das gebündelte js/app.js ersetzt. -->
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

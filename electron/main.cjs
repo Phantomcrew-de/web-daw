@@ -113,7 +113,9 @@ function configureSession() {
 
     ses.setPermissionCheckHandler((wc, permission, requestingOrigin, details) => {
         if (requestingOrigin !== ORIGIN) return false;
-        if (permission === "media") return !details || !details.mediaType || details.mediaType === "audio";
+        // Geräteabfrage (enumerateDevices) meldet mediaType "unknown" – muss erlaubt sein,
+        // sonst liefert Chromium keine Gerätenamen/-IDs und keine Soundkarte ist wählbar.
+        if (permission === "media") return !details || details.mediaType !== "video";
         return permission === "clipboard-sanitized-write";
     });
 

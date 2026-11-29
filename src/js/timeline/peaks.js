@@ -81,7 +81,11 @@ function computeRange(p, b0, b1) {
             maxs[b] = q(hi);
         }
     }
-    // höhere Stufen
+    updateLevels(p, b0, b1);
+}
+
+/** Höhere Stufen für geänderte Level-0-Buckets [b0, b1) nachziehen. */
+function updateLevels(p, b0, b1) {
     let lb0 = b0, lb1 = b1;
     for (let li = 1; li < p.levels.length; li++) {
         const prev = p.levels[li - 1];
@@ -193,7 +197,7 @@ export function peakRange(p, ch, s0, s1, spp, out) {
     if (s1 > p.computed) s1 = p.computed;
     ch = Math.min(ch, p.channels - 1);
 
-    if (spp < PEAK_BASE) {
+    if (spp < PEAK_BASE && p.buffer) {
         // Sehr nah herangezoomt: direkt die Samples lesen
         const data = p.buffer.getChannelData(ch);
         let lo = 1, hi = -1;
@@ -226,45 +230,70 @@ export function peakRange(p, ch, s0, s1, spp, out) {
 }
 
 /* -----------------------------------------------------------
-   Aufnahme-Vorschau: wachsender Pegelspeicher mit fester Zeitauflösung.
-   Vorher: Array von {t, level}, nach 5000 Einträgen per shift() gekürzt →
-   nach ~80 s verschwand der Anfang der Vorschau-Waveform.
+   Aufnahme-Vorschau: wachsende Peak-Mipmap in exakt derselben Struktur wie
+   PeakData. Die Werte kommen sampleweise aus einem AudioWorklet (Min/Max je 64 Samples),
+   dadurch sieht die Vorschau schon während der Aufnahme aus wie die fertige Waveform.
+   (Früher: ein Pegelwert pro Bildschirm-Frame, symmetrisch gezeichnet, nach 5000 Werten gekürzt.)
 ----------------------------------------------------------- */
-export const REC_LEVEL_RATE = 200; // Werte pro Sekunde (5 ms)
-
-export class RecordingLevels {
-    constructor() {
-        this.data = new Float32Array(REC_LEVEL_RATE * 60);
+export class RecordingPeaks {
+    constructor(channels, sampleRate) {
+        this.buffer = null;
+        this.sampleRate = sampleRate;
+        this.channels = Math.max(1, Math.min(2, channels));
         this.length = 0;
+        this.computed = 0;
+        this.done = false;
+        this.levels = [];
+        let size = PEAK_BASE;
+        for (let i = 0; i < MAX_LEVELS; i++) {
+            this.levels.push({ size, count: 0, cap: 0, min: [], max: [] });
+            size *= FACTOR;
+        }
+        this._ensure(Math.ceil(sampleRate * 60 / PEAK_BASE)); // Start: 1 Minute
     }
 
-    /** Pegel für alle Blöcke bis zur Zeit t (Sekunden) eintragen. */
-    pushUntil(t, level) {
-        const target = Math.floor(t * REC_LEVEL_RATE);
-        if (target <= this.length) {
-            if (this.length > 0 && level > this.data[this.length - 1]) this.data[this.length - 1] = level;
-            return;
+    _ensure(buckets0) {
+        let need = buckets0;
+        for (const lv of this.levels) {
+            if (need > lv.cap) {
+                let cap = Math.max(16, lv.cap);
+                while (cap < need) cap *= 2;
+                for (let ch = 0; ch < this.channels; ch++) {
+                    const mn = new Int8Array(cap), mx = new Int8Array(cap);
+                    if (lv.min[ch]) { mn.set(lv.min[ch]); mx.set(lv.max[ch]); }
+                    lv.min[ch] = mn; lv.max[ch] = mx;
+                }
+                lv.cap = cap;
+            }
+            need = Math.ceil(need / FACTOR);
         }
-        if (target > this.data.length) {
-            let cap = this.data.length;
-            while (cap < target) cap *= 2;
-            const n = new Float32Array(cap);
-            n.set(this.data.subarray(0, this.length));
-            this.data = n;
-        }
-        // Lücken (z. B. Tab im Hintergrund) höchstens 0,25 s mit aktuellem Wert füllen
-        const fillFrom = Math.max(this.length, target - Math.ceil(REC_LEVEL_RATE / 4));
-        for (let i = this.length; i < fillFrom; i++) this.data[i] = 0;
-        for (let i = fillFrom; i < target; i++) this.data[i] = level;
-        this.length = target;
     }
 
-    /** Maximum im Zeitbereich [t0, t1) */
-    maxIn(t0, t1) {
-        const b0 = Math.max(0, Math.floor(t0 * REC_LEVEL_RATE));
-        const b1 = Math.min(this.length, Math.max(b0 + 1, Math.ceil(t1 * REC_LEVEL_RATE)));
-        let m = 0;
-        for (let b = b0; b < b1; b++) if (this.data[b] > m) m = this.data[b];
-        return b1 > b0 ? m : -1;
+    /**
+     * Neue Level-0-Buckets anhängen.
+     * @param {Float32Array[]} mins  je Kanal n Werte
+     * @param {Float32Array[]} maxs  je Kanal n Werte
+     * @param {number} n
+     */
+    append(mins, maxs, n) {
+        if (n <= 0) return;
+        const l0 = this.levels[0];
+        const b0 = l0.count;
+        const b1 = b0 + n;
+        this._ensure(b1);
+        for (let ch = 0; ch < this.channels; ch++) {
+            const srcMin = mins[Math.min(ch, mins.length - 1)];
+            const srcMax = maxs[Math.min(ch, maxs.length - 1)];
+            const dMin = l0.min[ch], dMax = l0.max[ch];
+            for (let i = 0; i < n; i++) {
+                dMin[b0 + i] = q(srcMin[i]);
+                dMax[b0 + i] = q(srcMax[i]);
+            }
+        }
+        let c = b1;
+        for (const lv of this.levels) { lv.count = c; c = Math.ceil(c / FACTOR); }
+        updateLevels(this, b0, b1);
+        this.length = b1 * PEAK_BASE;
+        this.computed = this.length;
     }
 }

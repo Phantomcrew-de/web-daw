@@ -20,10 +20,11 @@ import { addTicker, removeTicker, requestRender } from "../core/scheduler.js";
 import { audioCtx, ensureAudioRunning, extractChannel } from "./context.js";
 import { startPlayback, getPlayStartTime, setPlayhead } from "./playback.js";
 import { startMetronome, isMetronomeRunning } from "./metronome.js";
-import { setMicAnalysers, peakOf } from "./meters.js";
+import { setMicAnalysers } from "./meters.js";
 import { nextTrackAfter } from "../tracks/tracks.js";
 import { createRecordingClip, finalizeRecordingClip, deleteClipSingle, touchClip, updateClipLabel } from "../clips/clips.js";
 import { showLoading, hideLoading, reportError } from "../ui/overlays.js";
+import { RecordingPeaks, PEAK_BASE } from "../timeline/peaks.js";
 
 let recorder = null;
 let recStream = null;
@@ -39,56 +40,83 @@ let recStartAudio = 0;
 let recStartProj = 0;
 let recMode = "stereoOne";
 let lastLabelUpdate = 0;
+let peakNode = null;
+let peakSink = null;
+let workletReady = null;
 
 /* -----------------------------------------------------------
    Eingabegeräte
 ----------------------------------------------------------- */
 let devicesLabelled = false;
+const GRANT_VALUE = "__grant__";
 
+async function micPermissionState() {
+    try {
+        if (navigator.permissions && navigator.permissions.query) {
+            return (await navigator.permissions.query({ name: "microphone" })).state;
+        }
+    } catch (_) { /* Browser kennt die Abfrage nicht */ }
+    return "prompt";
+}
+
+/**
+ * Eingangsliste füllen. Gerätenamen gibt es erst nach Mikrofon-Erlaubnis – bis dahin steht
+ * ein eigener Eintrag in der Liste, der die Erlaubnis gezielt anfragt (Privacy by Default:
+ * keine Abfrage beim Start, aber auch kein „verstecktes“ Nachladen beim Aufklappen).
+ */
 export async function populateInputs(requestPermission = false) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
-    if (requestPermission && !devicesLabelled) {
+    if (requestPermission) {
         try {
             const s = await navigator.mediaDevices.getUserMedia({ audio: true });
             s.getTracks().forEach(t => t.stop());
         } catch (err) {
-            console.warn("Mikrofon-Berechtigung verweigert:", err);
+            reportError("Kein Zugriff auf das Mikrofon. Bitte die Berechtigung im Browser bzw. unter " +
+                "Systemeinstellungen › Datenschutz & Sicherheit › Mikrofon erlauben.", err);
         }
     }
     let devices = [];
     try { devices = await navigator.mediaDevices.enumerateDevices(); } catch (_) { return; }
-    const inputs = devices.filter(d => d.kind === "audioinput");
+    const inputs = devices.filter(d => d.kind === "audioinput" && d.deviceId);
     devicesLabelled = inputs.some(d => d.label);
     const sel = $("inputSelect");
-    const prev = sel.value || state.selectedInputId;
+    const prev = state.selectedInputId || "";
     sel.replaceChildren();
-    inputs.forEach((d, i) => {
+
+    const add = (value, text) => {
         const opt = document.createElement("option");
-        opt.value = d.deviceId;
-        opt.textContent = d.label || `Input ${i + 1}`;
+        opt.value = value;
+        opt.textContent = text;
         sel.appendChild(opt);
-    });
-    if (!inputs.length) {
-        const opt = document.createElement("option");
-        opt.value = "";
-        opt.textContent = "Standard-Eingang";
-        sel.appendChild(opt);
+    };
+    if (!devicesLabelled) {
+        add("", "Standard-Eingang");
+        add(GRANT_VALUE, "🎤 Eingänge laden …");
+    } else {
+        inputs.forEach((d, i) => add(d.deviceId, d.label || `Input ${i + 1}`));
     }
-    if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
-    state.selectedInputId = sel.value || null;
+    const values = [...sel.options].map(o => o.value);
+    sel.value = values.includes(prev) ? prev : sel.options[0].value;
+    state.selectedInputId = sel.value && sel.value !== GRANT_VALUE ? sel.value : null;
 }
 
 export function initInputSelect() {
     const sel = $("inputSelect");
-    sel.addEventListener("change", () => { state.selectedInputId = sel.value || null; });
-    // Gerätenamen erst laden, wenn der Nutzer die Liste öffnen will
-    const ask = () => { if (!devicesLabelled) populateInputs(true); };
-    sel.addEventListener("pointerdown", ask);
-    sel.addEventListener("focus", ask);
+    sel.addEventListener("change", async () => {
+        if (sel.value === GRANT_VALUE) {
+            sel.value = "";
+            await populateInputs(true);
+            return;
+        }
+        state.selectedInputId = sel.value || null;
+    });
     if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
         navigator.mediaDevices.addEventListener("devicechange", () => populateInputs(false));
     }
-    populateInputs(false);
+    // Wurde die Erlaubnis früher schon erteilt, stehen die Namen sofort zur Verfügung
+    micPermissionState().then(st => populateInputs(false).then(() => {
+        if (st === "granted" && !devicesLabelled) populateInputs(true);
+    }));
 }
 
 /* -----------------------------------------------------------
@@ -109,6 +137,7 @@ function setRecordButton(active) {
 
 function cleanupStream() {
     removeTicker(previewTick);
+    stopPeakTap();
     try { if (micSource) micSource.disconnect(); } catch (_) { /* ok */ }
     try { if (splitter) splitter.disconnect(); } catch (_) { /* ok */ }
     if (recStream) recStream.getTracks().forEach(t => t.stop());
@@ -121,24 +150,13 @@ function cleanupStream() {
 }
 
 function previewTick() {
-    if (!clipMain || !analyserL) return;
+    if (!clipMain) return;
     const elapsed = Math.max(0, audioCtx.currentTime - recStartAudio);
-    const pL = peakOf(analyserL);
-    const pR = peakOf(analyserR);
     const dur = Math.max(0.05, elapsed);
-
-    let levelMain;
-    if (recMode === "monoTwo") levelMain = pL;
-    else if (recMode === "monoLeft") levelMain = pL;
-    else if (recMode === "monoRight") levelMain = pR;
-    else levelMain = Math.max(pL, pR);
-
     clipMain.duration = dur;
-    clipMain.recordLevels.pushUntil(elapsed, levelMain);
     touchClip(clipMain);
     if (clipSecond) {
         clipSecond.duration = dur;
-        clipSecond.recordLevels.pushUntil(elapsed, pR);
         touchClip(clipSecond);
     }
     // Dauer im Label ~10× pro Sekunde aktualisieren
@@ -148,6 +166,80 @@ function previewTick() {
         updateClipLabel(clipMain);
         if (clipSecond) updateClipLabel(clipSecond);
     }
+}
+
+/* -----------------------------------------------------------
+   Hochaufgelöste Vorschau: Min/Max je 64 Samples aus dem Audio-Thread
+----------------------------------------------------------- */
+function onPeakBatch(mins, maxs, n) {
+    if (!clipMain || !clipMain.recordPeaks) return;
+    const L = [mins[0]], R = [mins[1]];
+    const Lx = [maxs[0]], Rx = [maxs[1]];
+    if (recMode === "monoTwo") {
+        clipMain.recordPeaks.append(L, Lx, n);
+        if (clipSecond && clipSecond.recordPeaks) clipSecond.recordPeaks.append(R, Rx, n);
+    } else if (recMode === "monoLeft") {
+        clipMain.recordPeaks.append(L, Lx, n);
+    } else if (recMode === "monoRight") {
+        clipMain.recordPeaks.append(R, Rx, n);
+    } else {
+        clipMain.recordPeaks.append(mins, maxs, n);
+    }
+}
+
+function loadWorklet() {
+    if (!audioCtx.audioWorklet) return Promise.resolve(false);
+    if (!workletReady) {
+        workletReady = audioCtx.audioWorklet.addModule("js/rec-peaks-worklet.js")
+            .then(() => true)
+            .catch(err => { console.warn("AudioWorklet nicht verfügbar, nutze Fallback:", err); return false; });
+    }
+    return workletReady;
+}
+
+async function startPeakTap(source) {
+    peakSink = audioCtx.createGain();
+    peakSink.gain.value = 0;
+    peakSink.connect(audioCtx.destination);
+    if (await loadWorklet()) {
+        peakNode = new AudioWorkletNode(audioCtx, "pc-rec-peaks", {
+            numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1],
+            channelCount: 2, channelCountMode: "explicit", channelInterpretation: "discrete"
+        });
+        peakNode.port.onmessage = e => onPeakBatch(e.data.mins, e.data.maxs, e.data.n);
+    } else {
+        // Fallback (z. B. Offline-Einzeldatei mit strikter CSP): ScriptProcessor
+        peakNode = audioCtx.createScriptProcessor(2048, 2, 1);
+        peakNode.channelCountMode = "explicit";
+        peakNode.channelInterpretation = "discrete";
+        peakNode.onaudioprocess = ev => {
+            const ib = ev.inputBuffer;
+            const L = ib.getChannelData(0);
+            const R = ib.numberOfChannels > 1 ? ib.getChannelData(1) : L;
+            const n = Math.floor(L.length / PEAK_BASE);
+            const mins = [new Float32Array(n), new Float32Array(n)];
+            const maxs = [new Float32Array(n), new Float32Array(n)];
+            for (let b = 0; b < n; b++) {
+                let l0 = 1, l1 = -1, r0 = 1, r1 = -1;
+                for (let i = b * PEAK_BASE, e = i + PEAK_BASE; i < e; i++) {
+                    const l = L[i], r = R[i];
+                    if (l < l0) l0 = l; if (l > l1) l1 = l;
+                    if (r < r0) r0 = r; if (r > r1) r1 = r;
+                }
+                mins[0][b] = l0; maxs[0][b] = l1; mins[1][b] = r0; maxs[1][b] = r1;
+            }
+            onPeakBatch(mins, maxs, n);
+        };
+    }
+    source.connect(peakNode);
+    peakNode.connect(peakSink);
+}
+
+function stopPeakTap() {
+    try { if (peakNode) { peakNode.disconnect(); if (peakNode.port) peakNode.port.onmessage = null; } } catch (_) { /* ok */ }
+    try { if (peakSink) peakSink.disconnect(); } catch (_) { /* ok */ }
+    peakNode = null;
+    peakSink = null;
 }
 
 function trimStart(buffer, seconds) {
@@ -266,6 +358,8 @@ async function startRecording() {
     splitter.connect(analyserR, 1);
     setMicAnalysers(analyserL, analyserR);
 
+    await startPeakTap(micSource);
+
     recMime = pickMime();
     try {
         recorder = new MediaRecorder(recStream, recMime ? { mimeType: recMime, audioBitsPerSecond: 256000 } : undefined);
@@ -289,8 +383,12 @@ async function startRecording() {
     recStartProj = Math.max(0, recStartAudio - getPlayStartTime());
 
     clipMain = createRecordingClip(state.armedTrack, recStartProj);
+    const inChannels = (recStream.getAudioTracks()[0]?.getSettings?.().channelCount) || 2;
+    const sr = audioCtx.sampleRate;
+    clipMain.recordPeaks = new RecordingPeaks(recMode === "stereoOne" ? Math.min(2, inChannels) : 1, sr);
     if (recMode === "monoTwo") {
         clipSecond = createRecordingClip(nextTrackAfter(state.armedTrack), recStartProj);
+        clipSecond.recordPeaks = new RecordingPeaks(1, sr);
         const id = state.linkCounter++;
         clipMain.linkId = id;
         clipSecond.linkId = id;

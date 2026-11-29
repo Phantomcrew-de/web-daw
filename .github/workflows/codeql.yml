@@ -14,14 +14,41 @@ jobs:
   analyze:
     runs-on: ubuntu-latest
     permissions:
-      security-events: write
+      actions: read            # nötig in privaten Repos (Workflow-Infos lesen)
       contents: read
+      security-events: write   # Upload ins Security-Dashboard (nur öffentliche Repos / Advanced Security)
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+
       - uses: github/codeql-action/init@v3
         with:
           languages: javascript-typescript
           queries: security-extended
-      - uses: github/codeql-action/analyze@v3
+
+      # Öffentliches Repo: Ergebnisse erscheinen unter Security → Code scanning.
+      # Privates Repo (ohne GitHub Advanced Security): kein Upload möglich – die Analyse läuft
+      # trotzdem, Funde lassen den Lauf fehlschlagen und der Bericht hängt als Artefakt am Lauf.
+      - name: Analyse
+        id: analyze
+        uses: github/codeql-action/analyze@v3
+        with:
+          upload: ${{ github.event.repository.private && 'never' || 'always' }}
+          output: codeql-results
+
+      - name: Funde prüfen (privates Repo)
+        if: ${{ github.event.repository.private }}
+        run: |
+          COUNT=$(jq '[.runs[].results[]] | length' codeql-results/*.sarif)
+          echo "CodeQL-Funde: $COUNT"
+          jq -r '.runs[].results[] | "- \(.ruleId): \(.message.text) (\(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine))"' codeql-results/*.sarif
+          [ "$COUNT" -eq 0 ]
+
+      - name: Bericht anhängen
+        if: ${{ always() && github.event.repository.private }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeql-sarif
+          path: codeql-results
+          retention-days: 30

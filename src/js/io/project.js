@@ -6,6 +6,7 @@ import { state, DEFAULT_PROJECT_NAME } from "../core/state.js";
 import { $ } from "../core/dom.js";
 import { getDateStamp, safeFileName, sanitizeLine } from "../core/utils.js";
 import { saveBlob } from "../core/platform.js";
+import { ensureJSZip } from "../core/libs.js";
 import { setUndoAdapter, clearHistory } from "../core/undo.js";
 import { requestRender } from "../core/scheduler.js";
 import { audioCtx } from "../audio/context.js";
@@ -106,14 +107,11 @@ export function initProjectState() {
    Speichern
 ----------------------------------------------------------- */
 export async function exportProject() {
-    if (typeof window.JSZip === "undefined") {
-        reportError("JSZip konnte nicht geladen werden.");
-        return;
-    }
     showLoading("Projekt wird gespeichert …");
     try {
+        const JSZip = await ensureJSZip();
         prunePhantomClips();
-        const zip = new window.JSZip();
+        const zip = new JSZip();
         const media = [];
         const mediaMap = new Map();
         const tracksData = [];
@@ -187,7 +185,8 @@ function zipEntrySize(entry) {
 }
 
 async function readProjectZip(arrayBuffer) {
-    const zip = await window.JSZip.loadAsync(arrayBuffer);
+    const JSZip = await ensureJSZip();
+    const zip = await JSZip.loadAsync(arrayBuffer);
     let total = 0;
     let count = 0;
     zip.forEach((_path, entry) => { total += zipEntrySize(entry); count++; });
@@ -302,7 +301,6 @@ export async function loadProjectFile(file) {
     try {
         showLoading("Projekt wird geöffnet …");
         if (file.name.toLowerCase().endsWith(".pcdawproj")) {
-            if (typeof window.JSZip === "undefined") throw userError("JSZip konnte nicht geladen werden.");
             const { zip, text } = await readProjectZip(await file.arrayBuffer());
             await loadProjectData(text, zip);
         } else {

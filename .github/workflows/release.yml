@@ -48,9 +48,20 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          if [ -z "$CSC_LINK" ]; then export CSC_IDENTITY_AUTO_DISCOVERY=false; unset CSC_LINK CSC_KEY_PASSWORD; fi
+          EXTRA=""
+          if [ -z "$CSC_LINK" ]; then
+            unset CSC_LINK CSC_KEY_PASSWORD
+            if [ "${{ matrix.os }}" = "macos-latest" ]; then
+              # Ohne Developer-ID: ad-hoc signieren (ohne Hardened Runtime). Dadurch hat die App eine
+              # gültige Signatur, macOS kann die Mikrofon-Freigabe korrekt zuordnen und meldet die
+              # App nicht als "beschädigt". Die einmalige Gatekeeper-Rückfrage bleibt ohne Notarisierung.
+              EXTRA="-c.mac.identity=- -c.mac.hardenedRuntime=false"
+            else
+              export CSC_IDENTITY_AUTO_DISCOVERY=false
+            fi
+          fi
           if [ -z "$APPLE_ID" ]; then unset APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID; fi
-          npx electron-builder ${{ matrix.target }} --publish never
+          npx electron-builder ${{ matrix.target }} $EXTRA --publish never
 
       - uses: actions/upload-artifact@v4
         with:

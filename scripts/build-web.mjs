@@ -137,10 +137,29 @@ function buildStandalone() {
         .replace(/<link rel="icon"[^>]*>/, `<link rel="icon" href="${icon}">`)
         .replace(/<link rel="stylesheet" href="css\/daw.css">/, () => `<style>${css}</style>`)
         .replace(/href="download.html"/, `href="${DOWNLOAD_URL}" target="_blank" rel="noopener noreferrer"`)
-        .replace(/<script src="vendor\/jszip.min.js"><\/script>\s*<script src="vendor\/lame.min.js"><\/script>\s*<script type="module" src="js\/main.js"><\/script>/,
+        .replace(/<script type="module" src="js\/main.js"><\/script>/,
             () => scripts.map(s => `<script>${s.replace(/<\/script/gi, "<\\/script")}</script>`).join("\n"));
     if (out.includes('src="js/main.js"')) throw new Error("Script-Platzhalter in index.html nicht gefunden");
     fs.writeFileSync(path.join(DIST, "webdaw-standalone.html"), out);
+}
+
+/**
+ * Mehrdatei-Version: alle Module zu js/app.js bündeln (ein Request statt Import-Wasserfall
+ * aus ~40 Dateien → deutlich schnellerer Start, v. a. in der Desktop-App).
+ */
+function bundleWeb() {
+    const { code } = bundle(path.join(SRC, "js", "main.js"));
+    fs.writeFileSync(path.join(WEB, "js", "app.js"), code);
+    const indexPath = path.join(WEB, "index.html");
+    const html = fs.readFileSync(indexPath, "utf8");
+    const out = html.replace('<script type="module" src="js/main.js"></script>', '<script src="js/app.js" defer></script>');
+    if (out === html) throw new Error("Script-Platzhalter in index.html nicht gefunden");
+    fs.writeFileSync(indexPath, out);
+    // Modul-Quellen werden in dist/web nicht gebraucht
+    for (const entry of fs.readdirSync(path.join(WEB, "js"), { withFileTypes: true })) {
+        if (entry.isDirectory()) rmrf(path.join(WEB, "js", entry.name));
+    }
+    rmrf(path.join(WEB, "js", "main.js"));
 }
 
 function ensureVendor() {
@@ -168,6 +187,7 @@ function main() {
     rmrf(WEB);
     fs.mkdirSync(DIST, { recursive: true });
     copyDir(SRC, WEB);
+    bundleWeb();
     buildStandalone();
     console.log("Build fertig: dist/web/ und dist/webdaw-standalone.html");
 }

@@ -10,7 +10,7 @@ const tmp = { min: 0, max: 0 };
 
 /**
  * @param {HTMLCanvasElement} canvas
- * @param {object} clip                 Clip-Objekt (buffer, offset, duration, recordLevels)
+ * @param {object} clip                 Clip-Objekt (buffer, offset, duration, recordPeaks)
  * @param {number} visStartTime         Clip-relative Zeit (s) am linken Canvas-Rand
  * @param {number} cssWidth             Breite in CSS-px
  * @param {number} cssHeight            Höhe in CSS-px
@@ -30,18 +30,25 @@ export function drawClipWave(canvas, clip, visStartTime, cssWidth, cssHeight, pp
 
     const secPerCol = 1 / (ppsValue * dpr);
 
-    if (clip.recordLevels) {
-        drawRecording(ctx, clip, visStartTime, secPerCol, w, h);
-        return;
+    let p = null;
+    let offset = clip.offset;
+    if (clip.recordPeaks) {
+        p = clip.recordPeaks;                 // laufende Aufnahme
+        offset = 0;
+    } else if (clip.buffer) {
+        p = getPeaks(clip.buffer);
+        if (!p.done && clip.previewPeaks) {   // fertige Peaks werden noch berechnet
+            p = clip.previewPeaks;
+            offset = 0;
+        } else if (p.done && clip.previewPeaks) {
+            clip.previewPeaks = null;
+        }
     }
-    if (!clip.buffer) return;
-
-    const p = getPeaks(clip.buffer);
     if (!p) return;
     const sr = p.sampleRate;
     const spp = secPerCol * sr;              // Samples pro Gerätepixel
-    const clipS0 = clip.offset * sr;         // Clip-Grenzen im Buffer
-    const clipS1 = Math.min(p.length, (clip.offset + clip.duration) * sr);
+    const clipS0 = offset * sr;              // Clip-Grenzen im Buffer
+    const clipS1 = Math.min(p.length, (offset + clip.duration) * sr);
     const baseS = clipS0 + visStartTime * sr;
 
     if (p.channels < 2) {
@@ -79,18 +86,5 @@ export function drawClipWave(canvas, clip, visStartTime, cssWidth, cssHeight, pp
                 ctx.fillRect(c, Math.floor(y0), 1, Math.max(1, Math.ceil(y1 - y0)));
             }
         }
-    }
-}
-
-function drawRecording(ctx, clip, visStartTime, secPerCol, w, h) {
-    const lv = clip.recordLevels;
-    const mid = h / 2;
-    for (let c = 0; c < w; c++) {
-        const t0 = visStartTime + c * secPerCol;
-        if (t0 > clip.duration) break;
-        const level = lv.maxIn(t0, t0 + secPerCol);
-        if (level < 0) continue;
-        const hh = Math.max(0.5, level * mid);
-        ctx.fillRect(c, Math.floor(mid - hh), 1, Math.max(1, Math.ceil(hh * 2)));
     }
 }

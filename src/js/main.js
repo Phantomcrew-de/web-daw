@@ -28,6 +28,7 @@ import { updateViewportWidth } from "./timeline/view.js";
 import { syncTrackColumnHeight } from "./timeline/layout.js";
 import { initRecorder, initInputSelect } from "./audio/recorder.js";
 import { initMeters } from "./audio/meters.js";
+import { preloadLibsWhenIdle } from "./core/libs.js";
 
 function boot() {
     initProjectState();
@@ -58,6 +59,7 @@ function boot() {
     });
 
     loadProjectFromUrlParam();
+    preloadLibsWhenIdle();
 }
 
 if (document.readyState === "loading") {

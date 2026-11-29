@@ -230,6 +230,20 @@ else
 fi
 gh api -X PUT "repos/$REPO/private-vulnerability-reporting" >/dev/null 2>&1 && ok "private Sicherheitsmeldungen aktiviert" || warn "Private Vulnerability Reporting bitte manuell aktivieren (Settings → Security)"
 
+# main vor Löschen und Force-Push schützen (blockiert normale Pushes dieses Skripts nicht)
+if gh api "repos/$REPO/rulesets" -q '.[].name' 2>/dev/null | grep -qx "main schützen"; then
+    ok "Branch-Schutz für $BRANCH aktiv"
+else
+    if printf '%s' '{"name":"main schützen","target":"branch","enforcement":"active",
+      "conditions":{"ref_name":{"include":["~DEFAULT_BRANCH"],"exclude":[]}},
+      "rules":[{"type":"deletion"},{"type":"non_fast_forward"}]}' \
+      | gh api -X POST "repos/$REPO/rulesets" --input - >/dev/null 2>&1; then
+        ok "Branch-Schutz angelegt (kein Löschen, kein Force-Push)"
+    else
+        warn "Branch-Schutz nicht möglich – bei privaten Repos braucht GitHub dafür einen Pro-Plan."
+    fi
+fi
+
 # Pages-Lauf für diesen Push neu anstoßen (falls der erste vor der Aktivierung lief)
 sleep 3
 gh workflow run pages.yml --ref "$BRANCH" >/dev/null 2>&1 || true

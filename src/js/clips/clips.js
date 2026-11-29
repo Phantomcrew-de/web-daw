@@ -11,7 +11,6 @@ import { emit } from "../core/events.js";
 import { sanitizeClipColor } from "../core/utils.js";
 import { pushUndoState } from "../core/undo.js";
 import { ensureTimelineCovers } from "../timeline/view.js";
-import { RecordingLevels } from "../timeline/peaks.js";
 import { clearSelection, selectClip, toggleClipInSelection } from "./selection.js";
 import { attachClipInteractions } from "./interaction.js";
 import { restartPlaybackFromCurrentPosition } from "../audio/playback.js";
@@ -74,7 +73,8 @@ export function createClipFromParams(buffer, start, offset, duration, track, fad
         duration: Math.max(0.001, duration || 0),
         fadeIn: Math.max(0, fadeIn || 0),
         fadeOut: Math.max(0, fadeOut || 0),
-        recordLevels: null,
+        recordPeaks: null,
+        previewPeaks: null,
         isRecordingPreview: false,
         linkId: null,
         marked: false,
@@ -139,7 +139,6 @@ export function createClip(buffer, startTime, track) {
 
 export function createRecordingClip(track, startTime) {
     const clip = createClipFromParams(null, startTime, 0, 0.1, track, 0.01, 0.01);
-    clip.recordLevels = new RecordingLevels();
     clip.isRecordingPreview = true;
     applyClipVisualState(clip);
     return clip;
@@ -150,7 +149,9 @@ export function finalizeRecordingClip(clip, buffer) {
     clip.buffer = buffer;
     clip.offset = 0;
     clip.duration = buffer.duration;
-    clip.recordLevels = null;
+    // Vorschau-Peaks weiter anzeigen, bis die Peaks der fertigen Aufnahme berechnet sind
+    clip.previewPeaks = clip.recordPeaks;
+    clip.recordPeaks = null;
     clip.isRecordingPreview = false;
     applyClipVisualState(clip);
     ensureTimelineCovers(clip.start + clip.duration);

@@ -195,7 +195,7 @@ function layoutClip(clip, vw, p, ratio, pv) {
     const canvasW = Math.ceil(W / CANVAS_STEP) * CANVAS_STEP;
     const visStart = (left - x0) / p; // Clip-relative Startzeit am linken Rand
     let key;
-    if (clip.recordLevels) {
+    if (clip.recordPeaks) {
         // Aufnahme-Vorschau gedrosselt (~15 fps) neu zeichnen
         const bucket = Math.floor(performance.now() / 66);
         key = `rec|${Math.round(visStart * p)}|${canvasW}|${p}|${ratio}|${bucket}`;

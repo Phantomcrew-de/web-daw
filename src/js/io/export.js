@@ -4,6 +4,7 @@
 import { state } from "../core/state.js";
 import { getDateStamp, safeFileName, yieldToUi } from "../core/utils.js";
 import { saveBlob } from "../core/platform.js";
+import { ensureJSZip, ensureLame } from "../core/libs.js";
 import { readClipSegment, applyClipFx, applyGainAndPan, applyFades } from "../fx/dsp.js";
 import { encodeWav } from "./wav.js";
 import { buildEdl } from "../markers/edl.js";
@@ -124,7 +125,7 @@ function encodeMp3(left, right, rate, kbps, onProgress) {
 
 export async function exportMixdownMp3() {
     try {
-        if (!(window.lamejs && window.lamejs.Mp3Encoder) && !window.Mp3Encoder) throw userError("MP3-Encoder (lame.js) ist nicht geladen.");
+        await ensureLame();
         const rate = [32000, 44100, 48000].includes(state.projectSampleRate) ? state.projectSampleRate : 48000;
         setExportProgress(true, 0, "Mixdown wird berechnet …");
         const [l, r] = await renderMix(rate, f => setExportProgress(true, Math.round(f * 30), "Mixdown wird berechnet …"));
@@ -145,12 +146,12 @@ export async function exportMixdownMp3() {
 ----------------------------------------------------------- */
 export async function exportStemsWavZip() {
     try {
-        if (typeof window.JSZip === "undefined") throw userError("JSZip konnte nicht geladen werden.");
+        const JSZip = await ensureJSZip();
         prunePhantomClips();
         requireEndTime();
         const rate = state.projectSampleRate;
         const mode = state.stemMode;
-        const zip = new window.JSZip();
+        const zip = new JSZip();
         const tracks = state.tracks.filter(t => !t.muted && t.clips.some(c => c.buffer && !c.muted));
         showLoading("Exportiere Stems …", tracks.length || 1, 0);
 

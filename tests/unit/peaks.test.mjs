@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { computePeaksSync, peakRange, PEAK_BASE, RecordingLevels, REC_LEVEL_RATE } from "../../src/js/timeline/peaks.js";
+import { computePeaksSync, peakRange, PEAK_BASE, RecordingPeaks } from "../../src/js/timeline/peaks.js";
 
 function fakeBuffer(channels, length, sampleRate, fill) {
     const data = channels.map((_, ch) => {
@@ -50,15 +50,35 @@ test("Peaks: Speicherbedarf für 1 h Stereo bleibt klein", () => {
     void buf;
 });
 
-test("RecordingLevels: wächst ohne Begrenzung, Anfang bleibt erhalten (früher nach 5000 Frames verloren)", () => {
-    const lv = new RecordingLevels();
-    // 1,5 h Aufnahme mit 60 fps simulieren
-    const frames = 90 * 60 * 60;
-    for (let f = 1; f <= frames; f++) {
-        const t = f / 60;
-        lv.pushUntil(t, t < 10 ? 0.9 : 0.2);
+test("RecordingPeaks: Vorschau während der Aufnahme = gleiche Auflösung wie fertige Peaks, 1,5 h ohne Verlust", () => {
+    const sr = 48000;
+    const rp = new RecordingPeaks(2, sr);
+    const batch = 32; // wie das AudioWorklet
+    const totalBuckets = Math.floor(90 * 60 * sr / PEAK_BASE);
+    const mins = [new Float32Array(batch), new Float32Array(batch)];
+    const maxs = [new Float32Array(batch), new Float32Array(batch)];
+    for (let b = 0; b < totalBuckets; b += batch) {
+        const n = Math.min(batch, totalBuckets - b);
+        for (let i = 0; i < n; i++) {
+            const t = ((b + i) * PEAK_BASE) / sr;
+            const a = t < 10 ? 0.9 : 0.2;
+            mins[0][i] = -a; maxs[0][i] = a;
+            mins[1][i] = -a / 2; maxs[1][i] = a / 2;
+        }
+        rp.append(mins, maxs, n);
     }
-    assert.equal(lv.length, Math.floor((frames / 60) * REC_LEVEL_RATE));
-    assert.ok(lv.maxIn(1, 2) > 0.85, "Anfang noch vorhanden");
-    assert.ok(Math.abs(lv.maxIn(5000, 5001) - 0.2) < 1e-6, "Ende korrekt");
+    assert.equal(rp.length, totalBuckets * PEAK_BASE);
+    const out = {};
+    // Anfang (laut) noch vorhanden – sowohl fein als auch grob gezoomt
+    peakRange(rp, 0, sr * 1, sr * 2, PEAK_BASE, out);
+    assert.ok(out.max > 0.88);
+    peakRange(rp, 0, 0, sr * 600, 65536, out);
+    assert.ok(out.max > 0.88, "Übersichtsstufe enthält den lauten Anfang");
+    // Ende und rechter Kanal korrekt
+    peakRange(rp, 0, sr * 5000, sr * 5001, 1024, out);
+    assert.ok(Math.abs(out.max - 0.2) < 0.01);
+    peakRange(rp, 1, sr * 5000, sr * 5001, 1024, out);
+    assert.ok(Math.abs(out.max - 0.1) < 0.01);
+    // Sehr nah gezoomt (spp < Bucket) funktioniert ohne Rohdaten
+    assert.ok(peakRange(rp, 0, sr * 3000, sr * 3000 + 10, 1, out));
 });

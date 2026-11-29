@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.3
+
+- macOS-App: Soundkarte war nicht auswählbar – die Berechtigungsprüfung lehnte die Geräteabfrage
+  ab (Chromium meldet dabei den Typ „unknown“), daher keine Gerätenamen/-IDs.
+- Eingangsliste: klarer Eintrag „Eingänge laden …“ fragt gezielt nach dem Mikrofon; ist die
+  Erlaubnis schon erteilt, stehen alle Geräte sofort beim Start in der Liste.
+- macOS-Builds ohne Apple-Zertifikat werden ad-hoc signiert (stabile Mikrofon-Freigabe).
+- Schnellerer Start: ein gebündeltes Script statt ~40 Module, JSZip/lamejs erst bei Bedarf.
+- Aufnahme-Vorschau in voller Auflösung (Min/Max je 64 Samples aus einem AudioWorklet,
+  Stereo-Darstellung wie die fertige Waveform), bleibt sichtbar bis die fertigen Peaks berechnet sind.
+- Download-Seite: aktuelle Anleitung für den ersten Start unter macOS 15+.
+
 ## 2.0.2
 
 - Release-Workflow: Build-Provenance nur bei öffentlichem Repository (GitHub unterstützt
