@@ -6,6 +6,7 @@
 import { state } from "../core/state.js";
 import { $ } from "../core/dom.js";
 import { masterAnalyserL, masterAnalyserR } from "./context.js";
+import { registerRenderer } from "../core/scheduler.js";
 
 const buffers = new WeakMap();
 let micL = null;
@@ -47,16 +48,17 @@ export function setMicAnalysers(l, r) {
     micR = r;
 }
 
+/** Breite per transform (läuft auf dem Grafikchip, kein Layout) */
 function setFill(node, v) {
     if (!node) return;
-    const pct = Math.round(v * 1000) / 10;
-    if (node.__pct !== pct) {
-        node.__pct = pct;
-        node.style.width = pct + "%";
+    const q = Math.round(v * 200) / 200;
+    if (node.__v !== q) {
+        node.__v = q;
+        node.style.transform = `scaleX(${q})`;
     }
 }
 
-function loop() {
+function update() {
     const active = state.isPlaying || state.isRecording;
     if (active) {
         idleCleared = false;
@@ -80,9 +82,9 @@ function loop() {
         setFill($("peakFillR"), 0);
         for (const t of state.tracks) { setFill(t.peakFillL, 0); setFill(t.peakFillR, 0); }
     }
-    requestAnimationFrame(loop);
 }
 
+/** Meter laufen im gemeinsamen Frame-Takt (core/scheduler), nicht in einer eigenen rAF-Schleife. */
 export function initMeters() {
-    requestAnimationFrame(loop);
+    registerRenderer(update);
 }

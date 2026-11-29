@@ -107,9 +107,11 @@ try {
         // aus dem Lineal: 1 s ≙ 100 px bei Zoom 1; Playhead steht bei 6000 s
         const ph = document.getElementById("playhead");
         const phX = parseFloat(ph.style.transform.replace(/[^0-9.\-]/g, ""));
+        // Grid-Canvas ist um den Raster-Ausschnitt verschoben (translate(x, y))
+        const gx = parseFloat((/translate\((-?[\d.]+)px/.exec(grid.style.transform) || [0, 0])[1]);
         let hits = 0;
         for (let k = 1; k <= 4; k++) {
-            const x = Math.round((phX - k * 200) * ratio); // 2 s = 200 px
+            const x = Math.round((phX - gx - k * 200) * ratio); // 2 s = 200 px
             const px = g.getImageData(x, 5, 2, 1).data;
             if (px[3] > 0) hits++;
         }

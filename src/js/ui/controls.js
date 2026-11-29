@@ -85,7 +85,10 @@ function bindSettings() {
     const indicator = $("twoTrackIndicator");
     const updateRec = () => {
         state.recordMode = recMode.value;
-        indicator.style.display = recMode.value === "monoTwo" ? "inline" : "none";
+        const multi = /^multi(\d+)$/.exec(recMode.value);
+        if (recMode.value === "monoTwo") indicator.textContent = "2‑Spur‑Recording aktiv";
+        else if (multi) indicator.textContent = `${multi[1]}‑Spur‑Recording aktiv – Spur mit R + die ${multi[1] - 1} Spuren darunter (werden bei Bedarf angelegt)`;
+        indicator.style.display = (recMode.value === "monoTwo" || multi) ? "inline" : "none";
     };
     recMode.addEventListener("change", updateRec);
     updateRec();

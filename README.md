@@ -99,6 +99,14 @@ Erweitern: neue Funktion als eigenes Modul anlegen, über `import { … }` einbi
 Module dürfen sich nicht gegenseitig zyklisch importieren – für Rückwege gibt es
 `core/events.js` (Event-Bus). `npm run check:modules` prüft das.
 
+## Mehrspur-Aufnahme
+
+Einstellungen › Record-Modus › „Mehrkanal → 3/4/8 Mono-Tracks“. Die mit **R** markierte Spur
+erhält Eingang 1, die Spuren darunter Eingang 2, 3, … (fehlende Spuren werden angelegt).
+Ob ein Interface mehr als 2 Kanäle an Browser/App weitergibt, hängt von Treiber und Chromium ab –
+die Desktop-App zeigt das unter „Hilfe › Audio-Geräte prüfen“. Mehrspur-Aufnahmen werden als
+16-Bit-PCM im Arbeitsspeicher gehalten (≈ 350 MB pro Kanal und Stunde bei 48 kHz).
+
 ## Wie die Timeline jetzt funktioniert
 
 Die alte Version legte die Timeline als DOM-Element mit `Dauer × 100 × Zoom` Pixeln Breite an

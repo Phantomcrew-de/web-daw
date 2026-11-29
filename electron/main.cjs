@@ -219,6 +219,11 @@ async function runAudioDiagnosis() {
             const d = await navigator.mediaDevices.enumerateDevices();
             d.filter(x => x.kind === "audioinput").forEach(x => out.push("Eingang: " + (x.label || "(ohne Namen)") + (x.deviceId ? "" : " [ohne ID]")));
             if (s) s.getTracks().forEach(t => t.stop());
+            try {
+                const m = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: { ideal: 8 }, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+                out.push("Max. Kanäle am aktuellen Standard-Eingang: " + (m.getAudioTracks()[0].getSettings().channelCount || "unbekannt"));
+                m.getTracks().forEach(t => t.stop());
+            } catch (e) { /* ignorieren */ }
             return out.join("\\n");
         })()`, true);
     } catch (e) {

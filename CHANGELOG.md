@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.5
+
+- Mehrspur-Aufnahme: Record-Modi „Mehrkanal → 3 / 4 / 8 Mono-Tracks“. Jeder Eingang des
+  Audio-Interfaces landet auf einer eigenen Spur (Spur mit R + die Spuren darunter, fehlende werden
+  angelegt). Aufzeichnung sampelgenau synchron im Audio-Thread (16 Bit PCM), Spuren automatisch verlinkt.
+  Liefert das Gerät weniger Kanäle, fragt die DAW nach.
+- Performance: Waveforms, Raster und Lineal werden beim Scrollen/Mitlauf nur noch verschoben statt
+  in jedem Frame neu gezeichnet; Peakmeter im gemeinsamen Frame-Takt per transform.
+  Gemessen (Retina, 6 Spuren, Mitlauf): Hauptthread-Last 473 → ~197 ms/s, JavaScript 114 → 17 ms/s.
+- Desktop: „Hilfe › Audio-Geräte prüfen“ zeigt zusätzlich die Kanalanzahl des Eingangs.
+
 ## 2.0.4
 
 - Soundkarten-Liste blieb nach „Erlauben“ leer (u. a. macOS-App): Die Geräte wurden erst

@@ -26,23 +26,28 @@ import { createRecordingClip, finalizeRecordingClip, deleteClipSingle, touchClip
 import { showLoading, hideLoading, reportError } from "../ui/overlays.js";
 import { RecordingPeaks, PEAK_BASE } from "../timeline/peaks.js";
 
-let recorder = null;
+/**
+ * Laufende Aufnahme:
+ *  { mode, channels, targets: [{clip, chans:[Eingangskanäle]}], usePcm, mediaRecorder, mime,
+ *    chunks, pcm: [Int16Array[] je Kanal], pcmFrames, startAudio, startProj }
+ */
+let session = null;
 let recStream = null;
 let micSource = null;
 let splitter = null;
 let analyserL = null;
 let analyserR = null;
-let chunks = [];
-let recMime = "";
-let clipMain = null;
-let clipSecond = null;
-let recStartAudio = 0;
-let recStartProj = 0;
-let recMode = "stereoOne";
 let lastLabelUpdate = 0;
 let peakNode = null;
 let peakSink = null;
 let workletReady = null;
+let flushWaiter = null;
+
+/** Anzahl Mono-Spuren für die Mehrkanal-Modi ("multi3" → 3) */
+export function multiChannelCount(mode) {
+    const m = /^multi(\d+)$/.exec(mode || "");
+    return m ? Math.max(2, Math.min(16, parseInt(m[1], 10))) : 0;
+}
 
 /* -----------------------------------------------------------
    Eingabegeräte
@@ -179,40 +184,44 @@ function cleanupStream() {
 }
 
 function previewTick() {
-    if (!clipMain) return;
-    const elapsed = Math.max(0, audioCtx.currentTime - recStartAudio);
+    if (!session) return;
+    const elapsed = Math.max(0, audioCtx.currentTime - session.startAudio);
     const dur = Math.max(0.05, elapsed);
-    clipMain.duration = dur;
-    touchClip(clipMain);
-    if (clipSecond) {
-        clipSecond.duration = dur;
-        touchClip(clipSecond);
-    }
-    // Dauer im Label ~10× pro Sekunde aktualisieren
     const now = performance.now();
-    if (now - lastLabelUpdate > 100) {
-        lastLabelUpdate = now;
-        updateClipLabel(clipMain);
-        if (clipSecond) updateClipLabel(clipSecond);
+    const labels = now - lastLabelUpdate > 100;
+    if (labels) lastLabelUpdate = now;
+    for (const t of session.targets) {
+        t.clip.duration = dur;
+        touchClip(t.clip);
+        if (labels) updateClipLabel(t.clip);
     }
 }
 
 /* -----------------------------------------------------------
-   Hochaufgelöste Vorschau: Min/Max je 64 Samples aus dem Audio-Thread
+   Audio-Thread-Abgriff: Live-Peaks (alle Modi) + Rohsamples (Mehrspur)
 ----------------------------------------------------------- */
-function onPeakBatch(mins, maxs, n) {
-    if (!clipMain || !clipMain.recordPeaks) return;
-    const L = [mins[0]], R = [mins[1]];
-    const Lx = [maxs[0]], Rx = [maxs[1]];
-    if (recMode === "monoTwo") {
-        clipMain.recordPeaks.append(L, Lx, n);
-        if (clipSecond && clipSecond.recordPeaks) clipSecond.recordPeaks.append(R, Rx, n);
-    } else if (recMode === "monoLeft") {
-        clipMain.recordPeaks.append(L, Lx, n);
-    } else if (recMode === "monoRight") {
-        clipMain.recordPeaks.append(R, Rx, n);
-    } else {
-        clipMain.recordPeaks.append(mins, maxs, n);
+function toInt16(f32) {
+    const out = new Int16Array(f32.length);
+    for (let i = 0; i < f32.length; i++) {
+        const v = f32[i];
+        out[i] = v >= 1 ? 32767 : (v <= -1 ? -32768 : (v < 0 ? v * 32768 : v * 32767));
+    }
+    return out;
+}
+
+function onTapData(mins, maxs, n, pcm) {
+    if (!session) return;
+    if (n > 0) {
+        for (const t of session.targets) {
+            if (!t.clip.recordPeaks) continue;
+            t.clip.recordPeaks.append(t.chans.map(c => mins[c] || mins[0]), t.chans.map(c => maxs[c] || maxs[0]), n);
+        }
+    }
+    if (pcm && session.pcm) {
+        for (let c = 0; c < session.pcm.length; c++) {
+            if (pcm[c] && pcm[c].length) session.pcm[c].push(toInt16(pcm[c]));
+        }
+        session.pcmFrames += pcm[0] ? pcm[0].length : 0;
     }
 }
 
@@ -226,39 +235,58 @@ function loadWorklet() {
     return workletReady;
 }
 
-async function startPeakTap(source) {
+async function startTap(source, channels, capture) {
     peakSink = audioCtx.createGain();
     peakSink.gain.value = 0;
     peakSink.connect(audioCtx.destination);
     if (await loadWorklet()) {
         peakNode = new AudioWorkletNode(audioCtx, "pc-rec-peaks", {
             numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1],
-            channelCount: 2, channelCountMode: "explicit", channelInterpretation: "discrete"
+            channelCount: channels, channelCountMode: "explicit", channelInterpretation: "discrete",
+            processorOptions: { channels, capture }
         });
-        peakNode.port.onmessage = e => onPeakBatch(e.data.mins, e.data.maxs, e.data.n);
+        peakNode.port.onmessage = e => {
+            const d = e.data;
+            if (d && d.flushed) { if (flushWaiter) flushWaiter(); return; }
+            onTapData(d.mins, d.maxs, d.n, d.pcm);
+        };
+        peakNode.__start = () => peakNode.port.postMessage("start");
+        peakNode.__flush = () => new Promise(resolve => {
+            const timer = setTimeout(() => { flushWaiter = null; resolve(); }, 1000);
+            flushWaiter = () => { clearTimeout(timer); flushWaiter = null; resolve(); };
+            peakNode.port.postMessage("flush");
+        });
     } else {
-        // Fallback (z. B. Offline-Einzeldatei mit strikter CSP): ScriptProcessor
-        peakNode = audioCtx.createScriptProcessor(2048, 2, 1);
+        // Fallback (z. B. Offline-Einzeldatei mit strikter CSP): ScriptProcessor im Haupt-Thread
+        let active = false;
+        peakNode = audioCtx.createScriptProcessor(2048, channels, 1);
+        peakNode.channelCount = channels;
         peakNode.channelCountMode = "explicit";
         peakNode.channelInterpretation = "discrete";
         peakNode.onaudioprocess = ev => {
+            if (!active) return;
             const ib = ev.inputBuffer;
-            const L = ib.getChannelData(0);
-            const R = ib.numberOfChannels > 1 ? ib.getChannelData(1) : L;
-            const n = Math.floor(L.length / PEAK_BASE);
-            const mins = [new Float32Array(n), new Float32Array(n)];
-            const maxs = [new Float32Array(n), new Float32Array(n)];
-            for (let b = 0; b < n; b++) {
-                let l0 = 1, l1 = -1, r0 = 1, r1 = -1;
-                for (let i = b * PEAK_BASE, e = i + PEAK_BASE; i < e; i++) {
-                    const l = L[i], r = R[i];
-                    if (l < l0) l0 = l; if (l > l1) l1 = l;
-                    if (r < r0) r0 = r; if (r > r1) r1 = r;
+            const n = Math.floor(ib.length / PEAK_BASE);
+            const mins = [], maxs = [], pcm = capture ? [] : null;
+            for (let c = 0; c < channels; c++) {
+                const d = ib.getChannelData(Math.min(c, ib.numberOfChannels - 1));
+                const mn = new Float32Array(n), mx = new Float32Array(n);
+                for (let b = 0; b < n; b++) {
+                    let lo = 1, hi = -1;
+                    for (let i = b * PEAK_BASE, e = i + PEAK_BASE; i < e; i++) {
+                        const v = d[i];
+                        if (v < lo) lo = v;
+                        if (v > hi) hi = v;
+                    }
+                    mn[b] = lo; mx[b] = hi;
                 }
-                mins[0][b] = l0; maxs[0][b] = l1; mins[1][b] = r0; maxs[1][b] = r1;
+                mins.push(mn); maxs.push(mx);
+                if (pcm) pcm.push(d.slice());
             }
-            onPeakBatch(mins, maxs, n);
+            onTapData(mins, maxs, n, pcm);
         };
+        peakNode.__start = () => { active = true; };
+        peakNode.__flush = () => { active = false; return Promise.resolve(); };
     }
     source.connect(peakNode);
     peakNode.connect(peakSink);
@@ -280,7 +308,7 @@ function trimStart(buffer, seconds) {
     return out;
 }
 
-/** Je nach Modus die fertigen Buffer erzeugen: [main] oder [links, rechts] */
+/** Je nach Modus die fertigen Buffer aus der MediaRecorder-Aufnahme erzeugen */
 function buffersForMode(buf, mode) {
     if (mode === "monoTwo") {
         if (buf.numberOfChannels >= 2) return [extractChannel(buf, 0), extractChannel(buf, 1)];
@@ -291,49 +319,60 @@ function buffersForMode(buf, mode) {
     return [buf];
 }
 
-async function onRecorderStop() {
-    const main = clipMain;
-    const second = clipSecond;
-    const mode = recMode;
-    const mime = recMime;
-    const data = chunks;
-    chunks = [];
-    clipMain = null;
-    clipSecond = null;
-    recorder = null;
+/** Mehrspur: Rohsamples je Kanal zu Mono-Buffern zusammensetzen (Speicher kanalweise freigeben) */
+function buffersFromPcm(sess) {
+    const sr = audioCtx.sampleRate;
+    const frames = Math.max(1, sess.pcmFrames);
+    const out = [];
+    for (let c = 0; c < sess.pcm.length; c++) {
+        const buf = audioCtx.createBuffer(1, frames, sr);
+        const dst = buf.getChannelData(0);
+        let pos = 0;
+        for (const chunk of sess.pcm[c]) {
+            for (let i = 0; i < chunk.length && pos < frames; i++) dst[pos++] = chunk[i] / 32768;
+        }
+        sess.pcm[c] = null;
+        out.push(buf);
+    }
+    return out;
+}
+
+function finalizeTargets(sess, bufs) {
+    const offsetSec = (state.recordOffsetMs || 0) / 1000;
+    if (offsetSec > 0) bufs = bufs.map(b => trimStart(b, offsetSec));
+    sess.targets.forEach((t, i) => {
+        const b = bufs[i];
+        if (!b) { deleteClipSingle(t.clip); return; }
+        finalizeRecordingClip(t.clip, b);
+        if (offsetSec < 0) {
+            t.clip.start = Math.max(0, t.clip.start - offsetSec);
+            touchClip(t.clip);
+        }
+    });
+    const main = sess.targets[0] && sess.targets[0].clip;
+    if (main && main.buffer) setPlayhead(main.start + main.duration);
+    markDirty();
+}
+
+function endSessionUi() {
+    session = null;
     cleanupStream();
     state.isRecording = false;
     setRecordButton(false);
+}
 
-    const blob = new Blob(data, mime ? { type: mime } : undefined);
+async function onMediaRecorderStop(sess) {
+    endSessionUi();
+    const blob = new Blob(sess.chunks, sess.mime ? { type: sess.mime } : undefined);
+    sess.chunks = [];
     showLoading("Aufnahme wird verarbeitet …");
     try {
         const decoded = await audioCtx.decodeAudioData(await blob.arrayBuffer());
-        const offsetSec = (state.recordOffsetMs || 0) / 1000;
-        let bufs = buffersForMode(decoded, mode);
-        if (offsetSec > 0) bufs = bufs.map(b => trimStart(b, offsetSec));
-
-        const targets = [main, second].filter(Boolean);
-        bufs.forEach((b, i) => {
-            const c = targets[i];
-            if (!c) return;
-            finalizeRecordingClip(c, b);
-            if (offsetSec < 0) {
-                c.start = Math.max(0, c.start - offsetSec);
-                touchClip(c);
-            }
-        });
-        if (main && second) {
-            const id = main.linkId || state.linkCounter++;
-            main.linkId = id;
-            second.linkId = id;
-        }
-        if (main) setPlayhead(main.start + main.duration);
-        markDirty();
+        finalizeTargets(sess, buffersForMode(decoded, sess.mode));
     } catch (err) {
-        [main, second].forEach(c => { if (c) deleteClipSingle(c); });
+        sess.targets.forEach(t => deleteClipSingle(t.clip));
         reportError("Die Aufnahme konnte nicht dekodiert werden. Die Rohdaten werden zum Speichern angeboten.", err);
-        const ext = mime.includes("ogg") ? "ogg" : (mime.includes("mp4") ? "m4a" : "webm");
+        const ext = sess.mime.includes("ogg") ? "ogg" : (sess.mime.includes("mp4") ? "m4a" : "webm");
         try {
             await saveBlob(blob, `${safeFileName(state.projectName)}_aufnahme_${getDateStamp()}.${ext}`);
         } catch (e2) {
@@ -345,19 +384,70 @@ async function onRecorderStop() {
     }
 }
 
+async function stopPcmSession(sess) {
+    showLoading("Aufnahme wird übernommen …");
+    try {
+        if (peakNode && peakNode.__flush) await peakNode.__flush();
+        endSessionUi();
+        finalizeTargets(sess, buffersFromPcm(sess));
+    } catch (err) {
+        sess.targets.forEach(t => deleteClipSingle(t.clip));
+        reportError("Die Mehrspur-Aufnahme konnte nicht übernommen werden (zu wenig Arbeitsspeicher?).", err);
+    } finally {
+        hideLoading();
+        requestRender();
+    }
+}
+
+/* -----------------------------------------------------------
+   Start
+----------------------------------------------------------- */
+function buildTargets(mode, inChannels, nMulti, startProj) {
+    const sr = audioCtx.sampleRate;
+    const targets = [];
+    const make = (track, chans) => {
+        const clip = createRecordingClip(track, startProj);
+        clip.recordPeaks = new RecordingPeaks(chans.length, sr);
+        targets.push({ clip, chans });
+    };
+    if (nMulti) {
+        let track = state.armedTrack;
+        for (let c = 0; c < nMulti; c++) {
+            if (c > 0) track = nextTrackAfter(track);
+            make(track, [c]);
+        }
+    } else if (mode === "monoTwo") {
+        make(state.armedTrack, [0]);
+        make(nextTrackAfter(state.armedTrack), [1]);
+    } else if (mode === "monoLeft") {
+        make(state.armedTrack, [0]);
+    } else if (mode === "monoRight") {
+        make(state.armedTrack, [1]);
+    } else {
+        make(state.armedTrack, inChannels >= 2 ? [0, 1] : [0]);
+    }
+    if (targets.length > 1) {
+        const id = state.linkCounter++;
+        targets.forEach(t => { t.clip.linkId = id; });
+    }
+    return targets;
+}
+
 async function startRecording() {
     if (!state.armedTrack) {
         alert("Bitte mindestens eine Spur mit R arment.");
         return;
     }
-    if (!navigator.mediaDevices || typeof MediaRecorder === "undefined") {
+    if (!navigator.mediaDevices) {
         alert("Aufnahme wird von diesem Browser nicht unterstützt.");
         return;
     }
     await ensureAudioRunning();
 
+    const mode = state.recordMode;
+    let nMulti = multiChannelCount(mode);
     const audio = {
-        channelCount: 2,
+        channelCount: nMulti ? { ideal: nMulti } : 2,
         echoCancellation: false,
         noiseSuppression: false,
         autoGainControl: false
@@ -376,6 +466,22 @@ async function startRecording() {
     }
     if (!devicesLabelled) refreshInputsDuringStream();
 
+    const settings = recStream.getAudioTracks()[0]?.getSettings?.() || {};
+    const inChannels = settings.channelCount || (nMulti || 2);
+    if (nMulti && inChannels < nMulti) {
+        if (inChannels < 2) {
+            cleanupStream();
+            alert(`Das gewählte Eingabegerät liefert nur ${inChannels} Kanal. Für Mehrspur-Aufnahmen bitte das Audio-Interface als Eingang wählen.`);
+            return;
+        }
+        if (!confirm(`Das Eingabegerät liefert nur ${inChannels} Kanäle (gewünscht: ${nMulti}).\n` +
+            `Mit ${inChannels} Mono-Spuren aufnehmen?`)) {
+            cleanupStream();
+            return;
+        }
+        nMulti = inChannels;
+    }
+
     micSource = audioCtx.createMediaStreamSource(recStream);
     splitter = audioCtx.createChannelSplitter(2);
     analyserL = audioCtx.createAnalyser();
@@ -387,59 +493,69 @@ async function startRecording() {
     splitter.connect(analyserR, 1);
     setMicAnalysers(analyserL, analyserR);
 
-    await startPeakTap(micSource);
+    const usePcm = nMulti > 0 || typeof MediaRecorder === "undefined";
+    const tapChannels = nMulti || 2;
+    await startTap(micSource, tapChannels, usePcm);
 
-    recMime = pickMime();
-    try {
-        recorder = new MediaRecorder(recStream, recMime ? { mimeType: recMime, audioBitsPerSecond: 256000 } : undefined);
-    } catch (err) {
-        cleanupStream();
-        reportError("Der Recorder konnte nicht gestartet werden.", err);
-        return;
+    let mediaRecorder = null;
+    const mime = usePcm ? "" : pickMime();
+    if (!usePcm) {
+        try {
+            mediaRecorder = new MediaRecorder(recStream, mime ? { mimeType: mime, audioBitsPerSecond: 256000 } : undefined);
+        } catch (err) {
+            cleanupStream();
+            reportError("Der Recorder konnte nicht gestartet werden.", err);
+            return;
+        }
     }
-    chunks = [];
-    recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-    recorder.onstop = onRecorderStop;
-    recorder.onerror = e => console.error("MediaRecorder-Fehler:", e.error || e);
 
     pushUndoState();
-    recMode = state.recordMode;
     state.isRecording = true;
     if (!state.isPlaying) await startPlayback();
 
     // Projektzeit, an der die Aufnahme beginnt (aus der Audio-Uhr, kein Snap)
-    recStartAudio = audioCtx.currentTime;
-    recStartProj = Math.max(0, recStartAudio - getPlayStartTime());
+    const startAudio = audioCtx.currentTime;
+    const startProj = Math.max(0, startAudio - getPlayStartTime());
+    const sess = {
+        mode, usePcm, mediaRecorder, mime, chunks: [],
+        pcm: usePcm ? Array.from({ length: tapChannels }, () => []) : null,
+        pcmFrames: 0,
+        startAudio, startProj,
+        targets: buildTargets(mode, inChannels, nMulti, startProj)
+    };
+    session = sess;
 
-    clipMain = createRecordingClip(state.armedTrack, recStartProj);
-    const inChannels = (recStream.getAudioTracks()[0]?.getSettings?.().channelCount) || 2;
-    const sr = audioCtx.sampleRate;
-    clipMain.recordPeaks = new RecordingPeaks(recMode === "stereoOne" ? Math.min(2, inChannels) : 1, sr);
-    if (recMode === "monoTwo") {
-        clipSecond = createRecordingClip(nextTrackAfter(state.armedTrack), recStartProj);
-        clipSecond.recordPeaks = new RecordingPeaks(1, sr);
-        const id = state.linkCounter++;
-        clipMain.linkId = id;
-        clipSecond.linkId = id;
+    if (mediaRecorder) {
+        mediaRecorder.ondataavailable = e => { if (e.data && e.data.size) sess.chunks.push(e.data); };
+        mediaRecorder.onstop = () => onMediaRecorderStop(sess);
+        mediaRecorder.onerror = e => console.error("MediaRecorder-Fehler:", e.error || e);
+        mediaRecorder.start(1000);
     }
-
-    recorder.start(1000);
+    peakNode.__start();
     setRecordButton(true);
     addTicker(previewTick);
     if (state.metronomeEnabled && !isMetronomeRunning()) startMetronome();
 }
 
 export function stopRecording() {
-    if (recorder && recorder.state !== "inactive") recorder.stop();
+    const sess = session;
+    if (!sess || sess.stopping) return;
+    sess.stopping = true;
+    if (sess.usePcm) {
+        stopPcmSession(sess);
+    } else if (sess.mediaRecorder && sess.mediaRecorder.state !== "inactive") {
+        if (peakNode && peakNode.__flush) peakNode.__flush();
+        sess.mediaRecorder.stop();
+    }
 }
 
 export function toggleRecording() {
-    if (recorder) stopRecording();
+    if (session) stopRecording();
     else startRecording();
 }
 
 export function isRecorderActive() {
-    return !!recorder;
+    return !!session;
 }
 
 export function initRecorder() {

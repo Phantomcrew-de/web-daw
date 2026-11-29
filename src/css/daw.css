@@ -1708,3 +1708,16 @@ header.app-header button {
 #downloadBanner button:hover { background: rgba(255,255,255,0.15); }
 body.dark-mode #downloadBanner { background: #0b1a33; }
 body.is-app #downloadBanner { display: none; }
+
+/* Peakmeter per transform statt width (kein Layout pro Frame) */
+.track-peak-fill,
+#peakMeter .peakFillChan {
+    width: 100% !important;
+    transform: scaleX(0);
+    transform-origin: left center;
+    will-change: transform;
+}
+.clip { left: 0; will-change: transform; }
+#timeline { overflow-x: clip; }
+#timelineCanvas { width: auto; will-change: transform; }
+#lanes { overflow-x: clip; }
