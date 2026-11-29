@@ -1,0 +1,170 @@
+[1mPhantomcrew Web DAW – Veröffentlichung[0m  (29.11.2026 02:56)
+Ordner: /Users/juliuskoester/Downloads/web-daw
+Repo:   Phantomcrew-de/web-daw
+
+[1m[36m▶ Werkzeuge prüfen[0m
+[32m✔ git 2.50.1[0m
+[32m✔ node v22.23.5, npm 10.9.9[0m
+[32m✔ gh 2.106.0[0m
+
+[1m[36m▶ GitHub-Anmeldung[0m
+[32m✔ angemeldet als Phantomcrew-de[0m
+[32m✔ Repository Phantomcrew-de/web-daw gefunden[0m
+
+[1m[36m▶ Abhängigkeiten installieren (erzeugt package-lock.json)[0m
+npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+npm warn deprecated rimraf@2.6.3: Rimraf versions prior to v4 are no longer supported
+npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated prebuild-install@7.1.3: No longer maintained. Please contact the author of the relevant native addon; alternatives are available.
+npm warn deprecated boolean@3.2.0: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 544 packages in 7s
+[32m✔ Abhängigkeiten installiert[0m
+
+[1m[36m▶ Sicherheitsprüfung der Abhängigkeiten[0m
+found 0 vulnerabilities
+
+[1m[36m▶ Tests und Test-Build[0m
+
+> phantomcrew-web-daw@2.0.0 test
+> node --test "tests/unit/*.test.mjs"
+
+TAP version 13
+# Subtest: formatTime: unter und über einer Stunde
+ok 1 - formatTime: unter und über einer Stunde
+  ---
+  duration_ms: 0.551875
+  type: 'test'
+  ...
+# Subtest: safeFileName entfernt Pfadtrenner und Sonderzeichen
+ok 2 - safeFileName entfernt Pfadtrenner und Sonderzeichen
+  ---
+  duration_ms: 0.476291
+  type: 'test'
+  ...
+# Subtest: sanitizeCssColor lässt nur harmlose Farben zu
+ok 3 - sanitizeCssColor lässt nur harmlose Farben zu
+  ---
+  duration_ms: 0.197084
+  type: 'test'
+  ...
+# Subtest: sanitizeLine / sanitizeClipColor / toNumber
+ok 4 - sanitizeLine / sanitizeClipColor / toNumber
+  ---
+  duration_ms: 0.119208
+  type: 'test'
+  ...
+# Subtest: Grid: exakte Linienpositionen auch nach Stunden (kein Drift)
+ok 5 - Grid: exakte Linienpositionen auch nach Stunden (kein Drift)
+  ---
+  duration_ms: 0.243084
+  type: 'test'
+  ...
+# Subtest: Grid: Ausdünnung bei starkem Herauszoomen
+ok 6 - Grid: Ausdünnung bei starkem Herauszoomen
+  ---
+  duration_ms: 0.065458
+  type: 'test'
+  ...
+# Subtest: Quantisierung
+ok 7 - Quantisierung
+  ---
+  duration_ms: 0.0825
+  type: 'test'
+  ...
+# Subtest: Pan: Equal-Power wie StereoPannerNode (Mono und Stereo)
+ok 8 - Pan: Equal-Power wie StereoPannerNode (Mono und Stereo)
+  ---
+  duration_ms: 0.6385
+  type: 'test'
+  ...
+# Subtest: Fades: linear, Ende bei 0
+ok 9 - Fades: linear, Ende bei 0
+  ---
+  duration_ms: 0.126833
+  type: 'test'
+  ...
+# Subtest: readClipSegment: Resampling bei abweichender Samplerate (Bugfix 96-kHz-Export)
+ok 10 - readClipSegment: Resampling bei abweichender Samplerate (Bugfix 96-kHz-Export)
+  ---
+  duration_ms: 3.62225
+  type: 'test'
+  ...
+# Subtest: Echo: Impuls erscheint nach Delay mit Wet-Gain
+ok 11 - Echo: Impuls erscheint nach Delay mit Wet-Gain
+  ---
+  duration_ms: 0.290125
+  type: 'test'
+  ...
+# Subtest: Biquad Peaking 0 dB ist neutral, Reverse funktioniert
+ok 12 - Biquad Peaking 0 dB ist neutral, Reverse funktioniert
+  ---
+  duration_ms: 1.153834
+  type: 'test'
+  ...
+# Subtest: WAV: Header und PCM-Kodierung
+ok 13 - WAV: Header und PCM-Kodierung
+  ---
+  duration_ms: 2.189334
+  type: 'test'
+  ...
+# Subtest: EDL: Roundtrip Export → Import (Resolve-Format, Record-In = 3. Timecode)
+ok 14 - EDL: Roundtrip Export → Import (Resolve-Format, Record-In = 3. Timecode)
+  ---
+  duration_ms: 0.52925
+  type: 'test'
+  ...
+# Subtest: Projekt-Validierung: Begrenzung, Bereinigung, Ablehnung
+ok 15 - Projekt-Validierung: Begrenzung, Bereinigung, Ablehnung
+  ---
+  duration_ms: 0.4895
+  type: 'test'
+  ...
+# Subtest: Peaks: Mipmap-Stufen liefern dieselben Extremwerte wie die Rohdaten
+ok 16 - Peaks: Mipmap-Stufen liefern dieselben Extremwerte wie die Rohdaten
+  ---
+  duration_ms: 23.99
+  type: 'test'
+  ...
+# Subtest: Peaks: sehr nah gezoomt (spp < Bucket) liest Rohsamples
+ok 17 - Peaks: sehr nah gezoomt (spp < Bucket) liest Rohsamples
+  ---
+  duration_ms: 0.271708
+  type: 'test'
+  ...
+# Subtest: Peaks: Speicherbedarf für 1 h Stereo bleibt klein
+ok 18 - Peaks: Speicherbedarf für 1 h Stereo bleibt klein
+  ---
+  duration_ms: 0.080417
+  type: 'test'
+  ...
+# Subtest: RecordingLevels: wächst ohne Begrenzung, Anfang bleibt erhalten (früher nach 5000 Frames verloren)
+ok 19 - RecordingLevels: wächst ohne Begrenzung, Anfang bleibt erhalten (früher nach 5000 Frames verloren)
+  ---
+  duration_ms: 4.250083
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 120.681
+
+> phantomcrew-web-daw@2.0.0 build
+> node scripts/build-web.mjs
+
+Build fertig: dist/web/ und dist/webdaw-standalone.html
+[32m✔ Tests grün, Build in dist/ erzeugt[0m
+
+[1m[36m▶ Version festlegen[0m
+Welche Version veröffentlichen? [Enter = 2.0.0] [32m✔ Version 2.0.0[0m
+
+[1m[36m▶ Git-Repository vorbereiten[0m
+[32m✔ lokales Repository angelegt[0m
+[32m✔ an bestehende Historie von Phantomcrew-de/web-daw angehängt[0m

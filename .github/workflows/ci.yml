@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten (exakt nach Lockfile, ohne Install-Skripte)
+        run: npm ci --ignore-scripts
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Modulgraph prüfen (keine Zyklen)
+        run: npm run check:modules
+
+      - name: Unit-Tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Abhängigkeiten auf bekannte Schwachstellen prüfen
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Playwright-Browser installieren
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E – 100-Minuten-Aufnahme (Timeline/Waveform/Grid)
+        run: node tests/e2e/long-recording.e2e.mjs
+
+      - name: SBOM erzeugen (CycloneDX)
+        run: npm run sbom
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: |
+            dist/web
+            dist/webdaw-standalone.html
+            dist/sbom.cdx.json
+            test-results
+          retention-days: 14

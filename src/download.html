@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Phantomcrew Web DAW herunterladen: Mehrspur-Audio-Editor für Windows, macOS, Linux und Android.">
+<title>Phantomcrew Web DAW herunterladen</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/landing.css">
+</head>
+<body>
+
+<header class="hero">
+    <nav class="topbar" aria-label="Seitennavigation">
+        <a class="brand" href="index.html">Phantomcrew <span>Web DAW</span></a>
+        <a class="topbar-link" href="index.html">Im Browser öffnen</a>
+    </nav>
+
+    <div class="hero-copy">
+        <h1>Aufnehmen, schneiden, exportieren.<br>Auch ohne Internet.</h1>
+        <p class="lede">Die Phantomcrew Web DAW als App für Windows, macOS, Linux und Android.
+            Kein Konto, keine Cloud: Deine Aufnahmen bleiben auf deinem Gerät.</p>
+
+        <div class="cta-row">
+            <a id="primaryDownload" class="btn btn-primary" href="#downloads">Download wählen</a>
+            <a class="btn btn-ghost" href="index.html">Ohne Installation im Browser starten</a>
+        </div>
+        <p id="primaryHint" class="hint" hidden></p>
+    </div>
+
+    <figure class="hero-timeline" aria-hidden="true">
+        <div class="ruler">
+            <span>0:00:00</span><span>0:30:00</span><span>1:00:00</span><span>1:30:00</span><span>2:00:00</span>
+        </div>
+        <svg class="wave" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path id="wavePath" d=""/>
+        </svg>
+        <div class="playhead"></div>
+    </figure>
+</header>
+
+<main>
+    <section id="downloads" class="session" aria-labelledby="dl-title">
+        <div class="session-head">
+            <h2 id="dl-title">Alle Downloads</h2>
+            <p>Immer die neueste Version direkt von GitHub. Die für dein System passende Spur ist markiert.</p>
+        </div>
+
+        <div class="lanes">
+            <article class="lane" data-os="windows">
+                <div class="lane-header">
+                    <h3>Windows</h3>
+                    <p>Windows 10 und 11, 64-Bit</p>
+                </div>
+                <div class="lane-clips">
+                    <a class="clip" data-file="Phantomcrew-WebDAW-win-x64-setup.exe" href="#">
+                        <strong>Installer</strong><span>.exe, mit Startmenü-Eintrag</span>
+                    </a>
+                    <a class="clip clip-alt" data-file="Phantomcrew-WebDAW-win-x64-portable.exe" href="#">
+                        <strong>Portable</strong><span>.exe, ohne Installation</span>
+                    </a>
+                </div>
+            </article>
+
+            <article class="lane" data-os="mac">
+                <div class="lane-header">
+                    <h3>macOS</h3>
+                    <p>ab macOS 12, Apple Silicon und Intel</p>
+                </div>
+                <div class="lane-clips">
+                    <a class="clip" data-file="Phantomcrew-WebDAW-mac-universal.dmg" href="#">
+                        <strong>Disk-Image</strong><span>.dmg, in „Programme“ ziehen</span>
+                    </a>
+                    <a class="clip clip-alt" data-file="Phantomcrew-WebDAW-mac-universal.zip" href="#">
+                        <strong>Archiv</strong><span>.zip</span>
+                    </a>
+                </div>
+            </article>
+
+            <article class="lane" data-os="linux">
+                <div class="lane-header">
+                    <h3>Linux</h3>
+                    <p>x86_64, die meisten Distributionen</p>
+                </div>
+                <div class="lane-clips">
+                    <a class="clip" data-file="Phantomcrew-WebDAW-linux-x86_64.AppImage" href="#">
+                        <strong>AppImage</strong><span>ausführbar machen und starten</span>
+                    </a>
+                </div>
+            </article>
+
+            <article class="lane" data-os="android">
+                <div class="lane-header">
+                    <h3>Android</h3>
+                    <p>ab Android 7</p>
+                </div>
+                <div class="lane-clips">
+                    <a class="clip" data-file="Phantomcrew-WebDAW-android.apk" href="#">
+                        <strong>App</strong><span>.apk, direkt installieren</span>
+                    </a>
+                </div>
+            </article>
+
+            <article class="lane" data-os="web">
+                <div class="lane-header">
+                    <h3>Browser</h3>
+                    <p>Chrome, Edge, Firefox, Safari</p>
+                </div>
+                <div class="lane-clips">
+                    <a class="clip" href="index.html">
+                        <strong>Online öffnen</strong><span>sofort loslegen</span>
+                    </a>
+                    <a class="clip clip-alt" data-file="Phantomcrew-WebDAW-standalone.html" href="#">
+                        <strong>Einzeldatei</strong><span>.html, offline per Doppelklick</span>
+                    </a>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="notes" aria-labelledby="first-start">
+        <h2 id="first-start">Beim ersten Start</h2>
+        <p>Solange die Apps nicht mit einem kostenpflichtigen Hersteller-Zertifikat signiert sind,
+            fragt dein System einmal nach. So bestätigst du den Start:</p>
+
+        <details>
+            <summary>Windows zeigt „Der Computer wurde durch Windows geschützt“</summary>
+            <p>Auf „Weitere Informationen“ klicken, dann „Trotzdem ausführen“.</p>
+        </details>
+        <details>
+            <summary>macOS meldet, dass die App nicht geöffnet werden kann</summary>
+            <p>Im Finder mit gedrückter Ctrl-Taste auf die App klicken, „Öffnen“ wählen und bestätigen.
+                Alternativ unter Systemeinstellungen › Datenschutz &amp; Sicherheit „Dennoch öffnen“.</p>
+        </details>
+        <details>
+            <summary>Linux startet das AppImage nicht</summary>
+            <p>Datei ausführbar machen: <code>chmod +x Phantomcrew-WebDAW-linux-x86_64.AppImage</code>
+                und dann starten.</p>
+        </details>
+        <details>
+            <summary>Android blockiert die Installation</summary>
+            <p>Beim Öffnen der APK die Installation aus dieser Quelle (z. B. Browser oder Dateien-App) erlauben.
+                Beim ersten Aufnehmen fragt die App nach dem Mikrofon.</p>
+        </details>
+    </section>
+
+    <section class="notes" aria-labelledby="verify">
+        <h2 id="verify">Echtheit prüfen</h2>
+        <p>Jede Version wird automatisch auf GitHub gebaut. Mit den Prüfsummen kannst du sicherstellen,
+            dass deine Datei unverändert ist; die Stückliste zeigt alle enthaltenen Softwarekomponenten.</p>
+        <ul class="plain">
+            <li><a data-file="SHA256SUMS.txt" href="#">SHA-256-Prüfsummen</a>
+                – unter Windows: <code>certutil -hashfile Datei SHA256</code>,
+                macOS/Linux: <code>shasum -a 256 Datei</code></li>
+            <li><a data-file="Phantomcrew-WebDAW-sbom.cdx.json" href="#">Software-Stückliste (SBOM, CycloneDX)</a></li>
+            <li><a href="https://github.com/Phantomcrew-de/web-daw/releases" rel="noopener noreferrer">Alle Versionen und Änderungen</a></li>
+        </ul>
+    </section>
+
+    <section class="privacy-strip" aria-label="Datenschutz in Kürze">
+        <p><strong>Was mit deinen Daten passiert:</strong> nichts. Die DAW verarbeitet Audio ausschließlich lokal,
+            setzt keine Cookies, nutzt kein Tracking und lädt keine Inhalte von Drittanbietern.
+            Downloads kommen von GitHub; beim Klick auf einen Download verbindet sich dein Browser mit GitHub.</p>
+    </section>
+</main>
+
+<footer class="footer">
+    <a href="privacy.html">Datenschutz</a>
+    <a href="imprint.html">Impressum</a>
+    <a href="https://github.com/Phantomcrew-de/web-daw" rel="noopener noreferrer">Quellcode auf GitHub</a>
+</footer>
+
+<script src="js/landing.js"></script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+/* Download-Seite – Bildsprache der DAW: Lineal, Spuren, Clips, Playhead */
+:root {
+    --navy: #000436;
+    --lane: #1D3A69;
+    --red: #FF5050;
+    --paper: #ECEBED;
+    --gold: #C99443;
+    --ink: #000436;
+    --mute: #4a5272;
+    --head: "Avenir Next Condensed", "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+    --body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.55 var(--body);
+}
+
+a { color: inherit; }
+a:focus-visible, summary:focus-visible, .btn:focus-visible, .clip:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+}
+
+code {
+    font-size: 0.9em;
+    background: rgba(0, 4, 54, 0.07);
+    padding: 1px 5px;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+    background: var(--navy);
+    color: #fff;
+    padding: 0 clamp(20px, 5vw, 72px) 0;
+    overflow: hidden;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 0;
+}
+.brand, .topbar-link { white-space: nowrap; }
+
+.brand {
+    font-family: var(--head);
+    font-weight: 700;
+    font-size: 1.15rem;
+    text-decoration: none;
+    letter-spacing: 0.01em;
+}
+.brand span { color: var(--red); }
+
+.topbar-link {
+    font-size: 0.95rem;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+}
+.topbar-link:hover { border-bottom-color: var(--red); }
+
+.hero-copy {
+    max-width: 46rem;
+    padding: clamp(32px, 7vw, 88px) 0 40px;
+}
+
+h1, h2, h3 { font-family: var(--head); font-stretch: condensed; margin: 0; }
+
+h1 {
+    font-size: clamp(2.3rem, 5.4vw, 4.3rem);
+    line-height: 1.02;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.lede {
+    font-size: 1.15rem;
+    max-width: 36em;
+    color: rgba(255, 255, 255, 0.82);
+    margin: 22px 0 30px;
+}
+
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: 10px;
+    font-weight: 650;
+    text-decoration: none;
+}
+.btn-primary { background: var(--red); color: #fff; }
+.btn-primary:hover { background: #ff6a6a; }
+.btn-ghost { color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.45); }
+.btn-ghost:hover { box-shadow: inset 0 0 0 1.5px #fff; }
+
+.hint { color: rgba(255, 255, 255, 0.65); font-size: 0.92rem; margin: 14px 0 0; }
+
+/* Zeitlineal + Waveform: das Motiv der Seite */
+.hero-timeline {
+    position: relative;
+    margin: 0 calc(-1 * clamp(20px, 5vw, 72px));
+    padding: 0 clamp(20px, 5vw, 72px) 28px;
+}
+
+.ruler {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: rgba(255, 255, 255, 0.55);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    padding-bottom: 6px;
+}
+
+.wave {
+    display: block;
+    width: 100%;
+    height: clamp(70px, 12vw, 120px);
+    background: var(--lane);
+    border-radius: 0 0 6px 6px;
+}
+.wave path { stroke: var(--red); stroke-width: 1.4; fill: none; vector-effect: non-scaling-stroke; }
+
+.playhead {
+    position: absolute;
+    top: 0;
+    bottom: 28px;
+    left: clamp(20px, 5vw, 72px);
+    width: 2px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgba(0, 4, 54, 0.4);
+    animation: sweep 2.4s cubic-bezier(0.45, 0, 0.2, 1) 0.3s both;
+}
+
+@keyframes sweep {
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(100vw - 2 * clamp(20px, 5vw, 72px) - 2px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .playhead { animation: none; left: auto; right: clamp(20px, 5vw, 72px); }
+}
+
+/* ---------- Downloads als Spuren ---------- */
+main { padding: 0 clamp(20px, 5vw, 72px); }
+
+.session { padding: clamp(40px, 6vw, 72px) 0 24px; }
+
+.session-head { max-width: 40rem; margin-bottom: 26px; }
+.session-head h2, .notes h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 700; }
+.session-head p { color: var(--mute); margin: 8px 0 0; }
+
+.lanes {
+    border-top: 2px solid var(--navy);
+}
+
+.lane {
+    display: grid;
+    grid-template-columns: minmax(150px, 220px) 1fr;
+    border-bottom: 1px solid #c9c7cf;
+    position: relative;
+}
+
+.lane-header {
+    padding: 18px 18px 18px 0;
+    border-right: 2px solid var(--navy);
+}
+.lane-header h3 { font-size: 1.35rem; font-weight: 700; }
+.lane-header p { margin: 2px 0 0; font-size: 0.85rem; color: var(--mute); }
+
+.lane-clips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 0 14px 16px;
+    align-items: center;
+    /* Grid wie in der DAW */
+    background-image: linear-gradient(to right, rgba(0, 4, 54, 0.07) 1px, transparent 1px);
+    background-size: 48px 100%;
+}
+
+.clip {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 58px;
+    min-width: 190px;
+    padding: 8px 16px;
+    background: var(--lane);
+    color: #fff;
+    border-radius: 4px;
+    text-decoration: none;
+    border-left: 4px solid var(--red);
+    transition: background 0.12s;
+}
+.clip strong { font-size: 1rem; }
+.clip span { font-size: 0.8rem; color: rgba(255, 255, 255, 0.75); }
+.clip:hover { background: #24477f; }
+.clip-alt { background: transparent; color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--lane); border-left-color: var(--lane); }
+.clip-alt span { color: var(--mute); }
+.clip-alt:hover { background: rgba(29, 58, 105, 0.08); }
+
+/* Empfohlene Spur: "armed" wie in der DAW */
+.lane.is-recommended .lane-header h3::after {
+    content: "für dein System";
+    display: inline-block;
+    margin-left: 10px;
+    vertical-align: middle;
+    font: 600 0.72rem/1 var(--body);
+    color: var(--navy);
+    background: var(--gold);
+    padding: 4px 7px;
+    border-radius: 4px;
+}
+.lane.is-recommended { background: rgba(201, 148, 67, 0.09); }
+
+/* ---------- Hinweise ---------- */
+.notes { max-width: 46rem; padding: 36px 0 8px; }
+.notes p { color: #26304f; }
+
+details {
+    border-bottom: 1px solid #c9c7cf;
+    padding: 12px 0;
+}
+details:first-of-type { border-top: 1px solid #c9c7cf; }
+summary { cursor: pointer; font-weight: 600; }
+details p { margin: 8px 0 2px; }
+
+ul.plain { padding-left: 1.1em; }
+ul.plain li { margin: 6px 0; }
+
+.privacy-strip {
+    margin: 48px 0 0;
+    padding: 22px 0;
+    border-top: 2px solid var(--navy);
+    max-width: 46rem;
+}
+.privacy-strip p { margin: 0; }
+
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    padding: 28px clamp(20px, 5vw, 72px) 40px;
+    font-size: 0.92rem;
+}
+
+/* ---------- Rechtstexte ---------- */
+.legal { max-width: 46rem; padding: 40px 0 20px; }
+.legal h1 { font-size: clamp(2rem, 4vw, 2.8rem); color: var(--navy); }
+.legal h2 { font-size: 1.35rem; margin: 30px 0 6px; }
+.legal .todo { background: #fff3cd; padding: 2px 6px; border-radius: 4px; }
+.legal-top { background: var(--navy); color: #fff; padding: 0 clamp(20px, 5vw, 72px); }
+
+/* ---------- Mobil ---------- */
+@media (max-width: 640px) {
+    .lane { grid-template-columns: 1fr; }
+    .lane-header { border-right: 0; padding: 16px 0 4px; }
+    .lane-clips { padding: 6px 0 16px; background-image: none; }
+    .clip { flex: 1 1 100%; }
+    .ruler span:nth-child(even) { visibility: hidden; }
+}

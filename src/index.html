@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data:; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<title>Phantomcrew Web DAW – Editor</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/daw.css">
+</head>
+<body class="dark-mode">
+
+<!-- Hinweis nur in der Browser-Version (wird in Electron/Android ausgeblendet) -->
+<div id="downloadBanner" role="note">
+    <span>💻 Die Web DAW gibt es auch als App für Windows, macOS, Linux &amp; Android.</span>
+    <a href="download.html" id="downloadBannerLink">Jetzt herunterladen</a>
+    <button type="button" id="btnDownloadBannerClose" title="Hinweis ausblenden" aria-label="Hinweis ausblenden">✕</button>
+</div>
+
+<header class="app-header">
+    <div class="hd-left">Phantomcrew <span>Web DAW</span></div>
+
+    <div class="hd-right">
+        <div class="transport" aria-label="Transport">
+            <button id="btnMetronome" title="Metronom">⏱</button>
+            <button id="btnPlay" title="Play">▶</button>
+            <button id="btnStop" title="Stop">■</button>
+            <button id="btnRecord" title="Aufnahme">●</button>
+        </div>
+
+        <div class="status" aria-label="Status">
+            <span id="timecode">00:00.000</span>
+            <div id="peakContainer">
+                <span>Peak</span>
+                <div id="peakMeter">
+                    <div id="peakFillL" class="peakFillChan"></div>
+                    <div id="peakFillR" class="peakFillChan"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div id="toolbar" class="slim-toolbar">
+    <div class="tb-left">
+        <button class="tb-menu-toggle" id="btnMobileMenu" aria-expanded="false" title="Menü ein-/ausklappen">☰ Menü</button>
+        <div class="tb-left-actions">
+            <button id="btnAddTrack" title="Neue Spur">➕ Spur</button>
+            <button id="btnImportAudio" title="Audio importieren">📥 Import</button>
+            <button id="btnSplit" title="Split">✂️ Split</button>
+            <button id="btnExport" title="Export">📤 Export</button>
+            <button id="btnSaveProject" title="Projekt speichern">💾 Save</button>
+            <button id="btnLoadProject" title="Projekt laden">📂 Load</button>
+            <button id="btnUndo" title="Undo">↩️</button>
+            <button id="btnRedo" title="Redo">↪️</button>
+        </div>
+    </div>
+
+    <div class="tb-mid">
+        <label class="tb-field" title="Audio Input">
+            🎛
+            <select id="inputSelect"></select>
+        </label>
+
+        <label class="tb-field" title="Tempo (BPM)">
+            🏃‍♀️
+            <input type="number" id="bpmInput" value="120" min="40" max="260" step="1">
+        </label>
+
+        <label class="tb-toggle" title="Snap">
+            🧲<input type="checkbox" id="snapToggle" checked>
+        </label>
+
+        <label class="tb-toggle" title="Link Clips">
+            🔗<input type="checkbox" id="linkLogicToggle" checked>
+        </label>
+    </div>
+
+    <div class="tb-right">
+        <label class="tb-toggle" title="Dark Mode">
+            🌙<input type="checkbox" id="darkModeToggle" checked>
+        </label>
+
+        <input id="projectNameInput" class="tb-name" type="text" maxlength="80"
+               placeholder="Projektname" value="phantomcrew_project">
+
+        <button id="btnSettings" title="Weitere Einstellungen">⚙️</button>
+    </div>
+
+    <!-- Hidden file inputs -->
+    <input id="fileInputHidden" type="file" multiple
+           accept="audio/*,.wav,.mp3,.ogg,.oga,.opus,.flac,.aac,.m4a,.aif,.aiff,.webm">
+    <input id="projectFileInput" type="file"
+           accept=".pcdawproj,application/octet-stream,application/json">
+</div>
+
+<!-- Einstellungen Overlay -->
+<div id="settingsOverlay" class="ui-overlay">
+    <div id="settingsBox" class="ui-box">
+        <div class="ui-box-header">
+            <h3>⚙️ Einstellungen</h3>
+            <button id="btnSettingsClose" title="Schließen">✖</button>
+        </div>
+
+        <div class="settings-grid">
+            <label>🎙️ Record‑Modus
+                <select id="recordMode">
+                    <option value="stereoOne">Stereo → 1 Track</option>
+                    <option value="monoTwo">Stereo/Mono → 2 Mono‑Tracks (L/R)</option>
+                    <option value="monoLeft">Nur Mono Links (L)</option>
+                    <option value="monoRight">Nur Mono Rechts (R)</option>
+                </select>
+            </label>
+
+            <label>📥 Import‑Modus
+                <select id="importMode">
+                    <option value="original">Original (1 Spur, Stereo ok)</option>
+                    <option value="stereoTwo">Stereo → 2 Mono‑Spuren (L/R)</option>
+                </select>
+            </label>
+
+            <label class="inline">
+                🎚 Pitch‑Correction
+                <input type="checkbox" id="pitchCorrectToggle">
+            </label>
+
+            <label>🎚 Samplerate
+                <select id="sampleRateSelect">
+                    <option value="44100">44.1 kHz</option>
+                    <option value="48000">48 kHz</option>
+                    <option value="96000">96 kHz</option>
+                </select>
+            </label>
+
+            <label>⏱ Rec‑Offset (ms)
+                <input type="number" id="recordOffsetInput" value="0" step="1" min="-2000" max="2000">
+            </label>
+
+            <label>🧩 Grid
+                <select id="gridResolution">
+                    <option value="off">Aus</option>
+                    <option value="1bar">1 Takt</option>
+                    <option value="1/2">1/2</option>
+                    <option value="1/4" selected>1/4</option>
+                    <option value="1/8">1/8</option>
+                    <option value="1/16">1/16</option>
+                </select>
+            </label>
+            <label class="inline">🧱 Grid sichtbar
+                <input type="checkbox" id="gridVisibleToggle" checked>
+            </label>
+
+            <div class="settings-hint">
+                <span id="twoTrackIndicator">2‑Spur‑Recording aktiv</span>
+            </div>
+        </div>
+
+        <div class="ui-box-footer">
+            <button id="btnSettingsApply">✅ Anwenden</button>
+        </div>
+    </div>
+</div>
+
+<!-- Marker Editor Overlay -->
+<div id="markerEditOverlay" class="ui-overlay">
+    <div id="markerEditBox" class="ui-box" role="dialog" aria-modal="true" aria-label="Marker bearbeiten">
+        <div class="ui-box-header">
+            <h3>🏷️ Marker bearbeiten</h3>
+            <button id="btnMarkerEditClose" title="Schließen">✖</button>
+        </div>
+
+        <div class="marker-edit-grid">
+            <label>📝 Name / Kommentar
+                <input type="text" id="markerEditNameInput" placeholder="Marker-Name" maxlength="500">
+            </label>
+
+            <div>
+                <div class="marker-color-label">🎨 Farbe</div>
+                <div id="markerColorRow" class="marker-color-row" aria-label="Marker-Farbe wählen"></div>
+            </div>
+        </div>
+
+        <div class="marker-edit-actions">
+            <button id="btnMarkerEditCancel">Abbrechen</button>
+            <button id="btnMarkerEditSave">Speichern</button>
+        </div>
+    </div>
+</div>
+
+<div id="workspace">
+    <div id="tracks"></div>
+    <div id="editor">
+        <div id="timeline"><canvas id="timelineCanvas"></canvas></div>
+        <div id="playhead" class="playhead"></div>
+        <div id="lanes">
+            <div id="markerLayer"></div>
+            <canvas id="lanesGrid"></canvas>
+        </div>
+    </div>
+</div>
+
+<div id="timelineScrollContainer">
+    <div id="timelineScrollBar">
+        <div id="timelineScrollHandle"></div>
+    </div>
+</div>
+
+<!-- Dialog für EQ3 / Normalize / FX -->
+<div id="dialogOverlay">
+    <div id="dialogBox" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+        <h3 id="dialogTitle"></h3>
+        <div id="dialogContent"></div>
+        <div id="dialogButtons">
+            <button id="dialogCancel">Abbrechen</button>
+            <button id="dialogOk">OK</button>
+        </div>
+    </div>
+</div>
+
+<!-- Export-Popup -->
+<div id="exportOverlay">
+    <div id="exportBox">
+        <h3>Export</h3>
+        <p>Wähle eine Export-Variante:</p>
+        <div id="exportOptions">
+            <button id="btnExportMixWav">Stereo-Mix als WAV</button>
+            <button id="btnExportStemsWav">Stems als WAV (ZIP)</button>
+            <button id="btnExportMixMp3">Stereo-Mix als MP3</button>
+            <button id="btnExportMarkersEdl">Marker als EDL (.edl)</button>
+        </div>
+
+        <div class="export-row">
+            <label>Stem-Modus:
+                <select id="stemModeSelect">
+                    <option value="raw">RAW (Stereo)</option>
+                    <option value="rawmonoL">RAW Mono (linker Kanal)</option>
+                    <option value="rawmonoR">RAW Mono (rechter Kanal)</option>
+                    <option value="volpan">Volume &amp; Pan</option>
+                    <option value="full">Mit Effekten + Volume/Pan</option>
+                </select>
+            </label>
+        </div>
+
+        <div class="export-row">
+            <label>MP3 Bitrate:
+                <select id="mp3BitrateSelect">
+                    <option value="128">128 kbps</option>
+                    <option value="160">160 kbps</option>
+                    <option value="192" selected>192 kbps</option>
+                    <option value="256">256 kbps</option>
+                    <option value="320">320 kbps</option>
+                </select>
+            </label>
+        </div>
+
+        <div class="export-row">
+            <label>EDL FPS:
+                <select id="edlExportFpsSelect">
+                    <option value="12">12</option>
+                    <option value="24">24</option>
+                    <option value="25" selected>25</option>
+                    <option value="30">30</option>
+                    <option value="48">48</option>
+                    <option value="50">50</option>
+                    <option value="60">60</option>
+                    <option value="120">120</option>
+                </select>
+            </label>
+        </div>
+
+        <div id="exportProgressContainer">
+            <span id="exportProgressLabel">Export läuft…</span>
+            <div id="exportProgressBar">
+                <div id="exportProgressFill"></div>
+            </div>
+        </div>
+
+        <div class="export-footer">
+            <button id="btnExportClose">Schließen</button>
+        </div>
+    </div>
+</div>
+
+<div id="globalImportOverlay">
+    <div id="globalImportBox">
+        <h3>Importieren</h3>
+        <p>Was möchtest du importieren?</p>
+
+        <div class="global-import-options">
+            <button id="btnImportAudioLegacy">Audio-Datei(en) importieren …</button>
+
+            <div class="edl-import-row">
+                <label for="edlFileInput">EDL-Marken importieren …</label>
+                <input type="file" id="edlFileInput" accept=".edl,.txt">
+
+                <label for="edlFpsSelect">FPS:</label>
+                <select id="edlFpsSelect">
+                    <option value="12">12</option>
+                    <option value="24">24</option>
+                    <option value="25" selected>25</option>
+                    <option value="30">30</option>
+                    <option value="50">50</option>
+                    <option value="60">60</option>
+                    <option value="120">120</option>
+                </select>
+            </div>
+
+            <small class="hint">
+                Timecodes der EDL werden mit der gewählten Framerate auf Millisekunden genau umgerechnet.
+            </small>
+        </div>
+
+        <div class="buttons">
+            <button type="button" id="btnGlobalImportClose">Schließen</button>
+        </div>
+    </div>
+</div>
+
+<div id="importModeOverlay">
+    <div id="importModeDialog">
+        <h3>Importmodus wählen</h3>
+        <p>Mehrere Dateien wurden ausgewählt. Wie sollen sie eingefügt werden?</p>
+        <div class="import-options">
+            <label><input type="radio" name="importModeChoice" value="1" checked> Hintereinander in einer Spur</label>
+            <label><input type="radio" name="importModeChoice" value="2"> Übereinander in einer Spur (gleicher Startpunkt)</label>
+            <label><input type="radio" name="importModeChoice" value="3"> Übereinander, jede in eigener Spur</label>
+        </div>
+        <div class="buttons">
+            <button type="button" id="importModeCancel">Abbrechen</button>
+            <button type="button" id="importModeOk">OK</button>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="loadingOverlay" aria-live="polite" aria-busy="true">
+    <div id="loadingBox">
+        <div id="loadingRow">
+            <div id="loadingSpinner"></div>
+            <div id="loadingText">Bitte warten …</div>
+        </div>
+        <div id="loadingProgressWrap"><div id="loadingProgressBar"></div></div>
+        <div id="loadingProgressLabel"></div>
+    </div>
+</div>
+
+<!-- Lokal ausgelieferte Bibliotheken (kein CDN → keine Datenübermittlung an Dritte) -->
+<script src="vendor/jszip.min.js"></script>
+<script src="vendor/lame.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

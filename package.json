@@ -1,0 +1,145 @@
+{
+  "name": "phantomcrew-web-daw",
+  "productName": "Phantomcrew Web DAW",
+  "version": "2.0.0",
+  "description": "Mehrspur-Audio-Editor im Browser und als Desktop-/Android-App",
+  "author": {
+    "name": "Phantomcrew",
+    "url": "https://github.com/Phantomcrew-de"
+  },
+  "homepage": "https://github.com/Phantomcrew-de/web-daw",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Phantomcrew-de/web-daw.git"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.cjs",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "node scripts/build-web.mjs",
+    "check:modules": "node scripts/build-web.mjs --check",
+    "serve": "node scripts/serve.mjs dist/web 8080",
+    "dev": "node scripts/build-web.mjs && node scripts/serve.mjs dist/web 8080",
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "test:e2e": "node scripts/build-web.mjs && node tests/e2e/long-recording.e2e.mjs",
+    "lint": "eslint src/js electron scripts tests",
+    "audit": "npm audit --omit=dev --audit-level=high",
+    "sbom": "cyclonedx-npm --output-format JSON --output-file dist/sbom.cdx.json --omit dev",
+    "electron:dev": "node scripts/build-web.mjs && electron .",
+    "dist:mac": "npm run build && electron-builder --mac --publish never",
+    "dist:win": "npm run build && electron-builder --win --publish never",
+    "dist:linux": "npm run build && electron-builder --linux --publish never",
+    "android:prepare": "npm run build && node scripts/android-prepare.mjs",
+    "android:build": "npm run android:prepare && cd android && ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "jszip": "3.10.1",
+    "lamejs": "1.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/filesystem": "^8.0.0",
+    "@capacitor/share": "^8.0.0",
+    "@cyclonedx/cyclonedx-npm": "^4.0.0",
+    "@electron/fuses": "^1.8.0",
+    "electron": "^45.3.3",
+    "electron-builder": "^26.0.12",
+    "eslint": "^9.39.0",
+    "globals": "^16.5.0",
+    "playwright": "^1.56.0"
+  },
+  "build": {
+    "appId": "de.phantomcrew.webdaw",
+    "productName": "Phantomcrew Web DAW",
+    "copyright": "© Phantomcrew",
+    "asar": true,
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "dist/web/**/*",
+      "package.json",
+      "!**/*.map"
+    ],
+    "extraMetadata": {
+      "main": "electron/main.cjs"
+    },
+    "afterPack": "./scripts/after-pack.cjs",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Phantomcrew-de",
+        "repo": "web-daw",
+        "releaseType": "release"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.music",
+      "icon": "build/icon.png",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Die DAW benötigt das Mikrofon nur, um Aufnahmen zu machen. Audio verlässt das Gerät nicht."
+      },
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["universal"]
+        },
+        {
+          "target": "zip",
+          "arch": ["universal"]
+        }
+      ],
+      "artifactName": "Phantomcrew-WebDAW-mac-universal.${ext}"
+    },
+    "dmg": {
+      "artifactName": "Phantomcrew-WebDAW-mac-universal.${ext}"
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": true,
+      "artifactName": "Phantomcrew-WebDAW-win-x64-setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "Phantomcrew-WebDAW-win-x64-portable.${ext}"
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Audio",
+      "synopsis": "Mehrspur-Audio-Editor",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "Phantomcrew-WebDAW-linux-x86_64.${ext}"
+    }
+  }
+}

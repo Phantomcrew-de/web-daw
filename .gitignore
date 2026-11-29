@@ -1,0 +1,12 @@
+node_modules/
+dist/
+release/
+test-results/
+android/
+src/vendor/lame.min.js
+src/vendor/jszip.min.js
+*.keystore
+*.jks
+*.p12
+.env
+.DS_Store

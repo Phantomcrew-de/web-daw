@@ -1,0 +1,171 @@
+name: Release (Desktop + Android)
+
+# Auslösen: git tag v2.0.0 && git push origin v2.0.0
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: Desktop (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: --mac
+          - os: windows-latest
+            target: --win
+          - os: ubuntu-latest
+            target: --linux
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+      - name: Electron-App bauen
+        shell: bash
+        env:
+          # Code-Signing (optional – ohne diese Secrets entstehen unsignierte Builds)
+          CSC_LINK: ${{ matrix.os == 'macos-latest' && secrets.MAC_CSC_LINK || matrix.os == 'windows-latest' && secrets.WIN_CSC_LINK || '' }}
+          CSC_KEY_PASSWORD: ${{ matrix.os == 'macos-latest' && secrets.MAC_CSC_KEY_PASSWORD || matrix.os == 'windows-latest' && secrets.WIN_CSC_KEY_PASSWORD || '' }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -z "$CSC_LINK" ]; then export CSC_IDENTITY_AUTO_DISCOVERY=false; unset CSC_LINK CSC_KEY_PASSWORD; fi
+          if [ -z "$APPLE_ID" ]; then unset APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID; fi
+          npx electron-builder ${{ matrix.target }} --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: |
+            release/*.dmg
+            release/*.zip
+            release/*.exe
+            release/*.AppImage
+          if-no-files-found: error
+          retention-days: 7
+
+  android:
+    name: Android (APK)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - run: npm ci
+      - run: npm run android:prepare
+
+      - name: APK bauen (signiert, wenn Keystore-Secrets vorhanden)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p release
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            npx cap build android \
+              --keystorepath "$RUNNER_TEMP/release.keystore" \
+              --keystorepass "$ANDROID_KEYSTORE_PASSWORD" \
+              --keystorealias "$ANDROID_KEY_ALIAS" \
+              --keystorealiaspass "$ANDROID_KEY_PASSWORD" \
+              --androidreleasetype APK
+            cp "$(find android/app/build/outputs/apk/release -name '*.apk' | head -n1)" release/Phantomcrew-WebDAW-android.apk
+            rm -f "$RUNNER_TEMP/release.keystore"
+          else
+            echo "::warning::Kein Keystore hinterlegt – es wird eine Debug-signierte APK erstellt."
+            (cd android && ./gradlew assembleDebug)
+            cp android/app/build/outputs/apk/debug/app-debug.apk release/Phantomcrew-WebDAW-android.apk
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: release/Phantomcrew-WebDAW-android.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: GitHub-Release veröffentlichen
+    needs: [desktop, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # Release anlegen
+      id-token: write        # Build-Provenance (Sigstore)
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run sbom
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Dateien sammeln + Prüfsummen
+        run: |
+          mkdir -p out
+          cp artifacts/* out/
+          cp dist/webdaw-standalone.html out/Phantomcrew-WebDAW-standalone.html
+          cp dist/sbom.cdx.json out/Phantomcrew-WebDAW-sbom.cdx.json
+          (cd out && sha256sum * > SHA256SUMS.txt)
+          ls -la out
+
+      - name: Build-Provenance (SLSA) signieren
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "out/*"
+
+      - name: Release anlegen und Dateien hochladen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/* --clobber
+          else
+            gh release create "$TAG" out/* --title "Phantomcrew Web DAW $TAG" --generate-notes
+          fi

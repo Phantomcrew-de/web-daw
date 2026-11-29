@@ -1,0 +1,14 @@
+{
+  "appId": "de.phantomcrew.webdaw",
+  "appName": "Phantomcrew Web DAW",
+  "webDir": "dist/web",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#111111"
+  }
+}
