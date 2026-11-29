@@ -66,23 +66,44 @@ async function micPermissionState() {
  */
 export async function populateInputs(requestPermission = false) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    let stream = null;
     if (requestPermission) {
         try {
-            const s = await navigator.mediaDevices.getUserMedia({ audio: true });
-            s.getTracks().forEach(t => t.stop());
+            stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         } catch (err) {
             reportError("Kein Zugriff auf das Mikrofon. Bitte die Berechtigung im Browser bzw. unter " +
                 "Systemeinstellungen › Datenschutz & Sicherheit › Mikrofon erlauben.", err);
         }
     }
     let devices = [];
-    try { devices = await navigator.mediaDevices.enumerateDevices(); } catch (_) { return; }
-    const inputs = devices.filter(d => d.kind === "audioinput" && d.deviceId);
-    devicesLabelled = inputs.some(d => d.label);
+    try {
+        // Wichtig: Geräte abfragen, SOLANGE der Stream noch läuft. Manche Umgebungen
+        // (u. a. Electron/macOS, Safari) geben Namen und IDs nur während einer aktiven
+        // Aufnahme-Sitzung heraus – vorher wurde der Stream zu früh beendet → leere Liste.
+        devices = await navigator.mediaDevices.enumerateDevices();
+    } catch (err) {
+        console.warn("enumerateDevices fehlgeschlagen:", err);
+    }
+    let inputs = devices.filter(d => d.kind === "audioinput" && d.deviceId && d.label);
+
+    // Notfalls zumindest das Gerät des aktiven Streams anbieten
+    if (stream) {
+        const track = stream.getAudioTracks()[0];
+        const id = track && track.getSettings ? track.getSettings().deviceId : "";
+        if (track && id && !inputs.some(d => d.deviceId === id)) {
+            inputs = [{ deviceId: id, label: track.label || "Mikrofon" }, ...inputs];
+        }
+        stream.getTracks().forEach(t => t.stop());
+    }
+    if (devices.length && !inputs.length) {
+        console.warn("Audio-Eingänge ohne Namen/IDs – Berechtigung wurde nicht an die Geräteliste weitergegeben.",
+            devices.map(d => `${d.kind}:${d.deviceId ? "id" : "-"}:${d.label ? "label" : "-"}`));
+    }
+
+    devicesLabelled = inputs.length > 0;
     const sel = $("inputSelect");
     const prev = state.selectedInputId || "";
     sel.replaceChildren();
-
     const add = (value, text) => {
         const opt = document.createElement("option");
         opt.value = value;
@@ -93,6 +114,7 @@ export async function populateInputs(requestPermission = false) {
         add("", "Standard-Eingang");
         add(GRANT_VALUE, "🎤 Eingänge laden …");
     } else {
+        // "default"/"communications" (Chrome/Windows) sind Alias-Einträge – vorne lassen
         inputs.forEach((d, i) => add(d.deviceId, d.label || `Input ${i + 1}`));
     }
     const values = [...sel.options].map(o => o.value);
@@ -117,6 +139,13 @@ export function initInputSelect() {
     micPermissionState().then(st => populateInputs(false).then(() => {
         if (st === "granted" && !devicesLabelled) populateInputs(true);
     }));
+}
+
+/** Während einer laufenden Aufnahme sind Gerätenamen immer verfügbar → Liste füllen. */
+async function refreshInputsDuringStream() {
+    const keep = state.selectedInputId;
+    await populateInputs(false);
+    if (keep) state.selectedInputId = keep;
 }
 
 /* -----------------------------------------------------------
@@ -345,7 +374,7 @@ async function startRecording() {
         reportError(msg, err);
         return;
     }
-    if (!devicesLabelled) populateInputs(false);
+    if (!devicesLabelled) refreshInputsDuringStream();
 
     micSource = audioCtx.createMediaStreamSource(recStream);
     splitter = audioCtx.createChannelSplitter(2);

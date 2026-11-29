@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.4
+
+- Soundkarten-Liste blieb nach „Erlauben“ leer (u. a. macOS-App): Die Geräte wurden erst
+  abgefragt, nachdem der Mikrofon-Stream schon beendet war – Electron/macOS liefern Namen und
+  IDs aber nur bei aktivem Stream. Jetzt wird während des Streams abgefragt.
+- Electron: Herkunftsprüfung für Berechtigungen robuster (app://-Protokoll).
+- Electron: Menü „Hilfe › Audio-Geräte prüfen …“ zur Fehlersuche.
+
 ## 2.0.3
 
 - macOS-App: Soundkarte war nicht auswählbar – die Berechtigungsprüfung lehnte die Geräteabfrage

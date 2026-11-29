@@ -94,8 +94,15 @@ function registerProtocol() {
 function configureSession() {
     const ses = session.defaultSession;
 
+    /** Stammt die Anfrage aus unserer App? (Herkunft wird je nach Chromium-Pfad unterschiedlich gemeldet) */
+    const isAppOrigin = (wc, ...candidates) => {
+        const urls = candidates.filter(Boolean).map(String);
+        try { if (wc && !wc.isDestroyed()) urls.push(wc.getURL()); } catch (_) { /* ok */ }
+        return urls.some(u => u === ORIGIN || u.startsWith(ORIGIN + "/") || u.startsWith(ORIGIN + ":"));
+    };
+
     ses.setPermissionRequestHandler((wc, permission, callback, details) => {
-        const fromApp = (details.requestingUrl || "").startsWith(ORIGIN + "/");
+        const fromApp = isAppOrigin(wc, details.requestingUrl, details.securityOrigin);
         if (permission === "media" && fromApp) {
             const types = details.mediaTypes || [];
             const audioOnly = types.length > 0 && types.every(t => t === "audio");
@@ -112,7 +119,10 @@ function configureSession() {
     });
 
     ses.setPermissionCheckHandler((wc, permission, requestingOrigin, details) => {
-        if (requestingOrigin !== ORIGIN) return false;
+        // Bugfix: früher strenger Vergleich requestingOrigin === "app://daw". Chromium meldet die
+        // Herkunft für die Geräteliste teils anders (z. B. mit "/" oder über securityOrigin) →
+        // Prüfung schlug fehl → keine Soundkarten in der Liste.
+        if (!isAppOrigin(wc, requestingOrigin, details && details.securityOrigin, details && details.requestingUrl)) return false;
         // Geräteabfrage (enumerateDevices) meldet mediaType "unknown" – muss erlaubt sein,
         // sonst liefert Chromium keine Gerätenamen/-IDs und keine Soundkarte ist wählbar.
         if (permission === "media") return !details || details.mediaType !== "video";
@@ -194,6 +204,34 @@ function createWindow() {
     return win;
 }
 
+/** Hilfe › Audio-Geräte prüfen: zeigt, was Chromium an Eingängen meldet (für Fehlersuche). */
+async function runAudioDiagnosis() {
+    const win = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
+    if (!win) return;
+    const mic = process.platform === "darwin" ? systemPreferences.getMediaAccessStatus("microphone") : "n/a";
+    let report;
+    try {
+        report = await win.webContents.executeJavaScript(`(async () => {
+            const out = [];
+            let s = null;
+            try { s = await navigator.mediaDevices.getUserMedia({ audio: true }); out.push("getUserMedia: OK (" + s.getAudioTracks()[0].label + ")"); }
+            catch (e) { out.push("getUserMedia: FEHLER " + e.name + " – " + e.message); }
+            const d = await navigator.mediaDevices.enumerateDevices();
+            d.filter(x => x.kind === "audioinput").forEach(x => out.push("Eingang: " + (x.label || "(ohne Namen)") + (x.deviceId ? "" : " [ohne ID]")));
+            if (s) s.getTracks().forEach(t => t.stop());
+            return out.join("\\n");
+        })()`, true);
+    } catch (e) {
+        report = "Diagnose fehlgeschlagen: " + e.message;
+    }
+    dialog.showMessageBox(win, {
+        type: "info",
+        title: "Audio-Geräte",
+        message: `Mikrofon-Freigabe (macOS): ${mic}`,
+        detail: report
+    });
+}
+
 function buildMenu() {
     const isMac = process.platform === "darwin";
     const template = [
@@ -222,6 +260,9 @@ function buildMenu() {
         {
             label: "Hilfe",
             submenu: [{
+                label: "Audio-Geräte prüfen …",
+                click: () => runAudioDiagnosis()
+            }, {
                 label: "Projektseite auf GitHub",
                 click: () => shell.openExternal("https://github.com/Phantomcrew-de/web-daw")
             }]
