@@ -63,7 +63,7 @@ jobs:
           if [ -z "$APPLE_ID" ]; then unset APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID; fi
           npx electron-builder ${{ matrix.target }} $EXTRA --publish never
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: desktop-${{ matrix.os }}
           path: |
@@ -128,7 +128,7 @@ jobs:
             cp android/app/build/outputs/apk/debug/app-debug.apk release/Phantomcrew-WebDAW-android.apk
           fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: android
           path: release/Phantomcrew-WebDAW-android.apk
